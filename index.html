@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101119">
+<meta name="description" content="Generate a TenIO desktop and web starter project with a development skill included.">
+<title>TenIO Workbench — Multiplayer project builder</title>
+<link rel="icon" type="image/jpeg" href="assets/tenio-logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+<script type="module" src="assets/app.js"></script>
+</head>
+<body>
+<header class="top wrap">
+<a class="brand" href="./"><img src="assets/tenio-logo.jpg" alt=""> TenIO <span>Workbench</span></a>
+<nav aria-label="Main navigation"><a href="#builder">Builder</a><a href="#showcases">Showcases</a><a href="https://github.com/congcoi123/tenio">TenIO ↗</a></nav>
+</header>
+<main class="wrap">
+<section class="hero">
+<div class="intro">
+<div class="eyebrow"><span></span> MULTIPLAYER PROJECT BUILDER</div>
+<h1>Make something<br><em>playable.</em></h1>
+<p>Pick a skill and download a working starter for TenIO and LibGDX on desktop and web. Give your coding agent the included guide to build from there.</p>
+<a class="button primary" href="#builder">Build a project <span aria-hidden="true">↘</span></a>
+</div>
+<div class="preview">
+<div class="windowbar"><span class="dots" aria-hidden="true">● ● ●</span><span id="preview-title">Grid Studio</span><button id="reset" type="button">Reset</button></div>
+<div class="preview-body"><div id="demo-board" class="board" aria-label="Interactive starter preview"></div></div>
+<div class="windowfoot"><span><i></i> Local preview</span><span id="preview-hint">Click a tile to paint</span></div>
+</div>
+</section>
+<section id="builder" class="builder">
+<div class="section-head"><div><p class="eyebrow">THE BUILDER</p><h2>Choose your starting point</h2></div><p>Each starter includes its source, build settings, and one selected skill.</p></div>
+<form id="project-form">
+<fieldset class="skill-grid"><legend class="sr">Select one skill</legend>
+<label class="skill selected" data-mode="studio"><input type="radio" name="skill" value="studio" checked><span class="symbol mint" aria-hidden="true">▦</span><strong>Applications</strong><span class="card-name">Grid Studio</span><span>Paint a shared tile canvas. Extend it into a pixel editor, whiteboard, or map builder.</span></label>
+<label class="skill" data-mode="relay"><input type="radio" name="skill" value="relay"><span class="symbol violet" aria-hidden="true">⚑</span><strong>Games</strong><span class="card-name">Checkpoint Relay</span><span>Advance a shared runner through ordered checkpoints. Add teams, turns, or timed rounds.</span></label>
+<label class="skill" data-mode="lab"><input type="radio" name="skill" value="lab"><span class="symbol amber" aria-hidden="true">≋</span><strong>Development</strong><span class="card-name">Connection Lab</span><span>Toggle shared signals and watch revisions update across desktop and web.</span></label>
+</fieldset>
+<div class="configure">
+<div class="fields"><label for="project-name">Project name</label><input id="project-name" name="name" required maxlength="48" value="Grid Studio"><label for="package-name">Java package</label><input id="package-name" name="package" required value="dev.tenio.studio" maxlength="100" spellcheck="false"></div>
+<div class="output"><p class="eyebrow">YOUR STARTER</p><h3 id="output-name">Grid Studio</h3><p id="output-file">grid-studio.zip</p><div class="platforms"><span>Desktop · Zero</span><span>Web · MessagePack</span></div><button type="submit" class="button primary" id="download">Download project <span aria-hidden="true">↓</span></button><p class="status" id="status" role="status" aria-live="polite"></p></div>
+</div>
+</form>
+</section>
+<section id="showcases" class="showcases" aria-labelledby="showcases-title">
+<div class="section-head">
+<div><p class="eyebrow">MADE WITH TENIO</p><h2 id="showcases-title">See what people built</h2></div>
+</div>
+<div class="showcase-grid">
+<a class="showcase-card game-card" href="https://game-box-online.com">
+<div class="showcase-media gamebox"><img src="assets/showcases/game-box-gameplay.webp" alt="Game Box soccer match with other mini-games in the background" width="864" height="400" loading="lazy"></div>
+<div class="showcase-copy"><h3>Game Box Online <span aria-hidden="true">↗</span></h3><p>Challenge a friend in a collection of multiplayer mini-games.</p></div>
+</a>
+<a class="showcase-card game-card" href="https://www.youtube.com/watch?v=BBv5IQFHLjc">
+<div class="showcase-media gold"><img src="assets/showcases/gold-miner-online-logo.png" alt="" loading="lazy"></div>
+<div class="showcase-copy"><h3>Gold Miner Online <span aria-hidden="true">↗</span></h3><p>Watch the multiplayer gold-mining game in action.</p></div>
+</a>
+<a class="showcase-card game-card" href="https://www.youtube.com/watch?v=nojkJMAfG6Y">
+<div class="showcase-media brick"><img src="assets/showcases/retro-brick-online-logo.png" alt="" loading="lazy"></div>
+<div class="showcase-copy"><h3>Brick Game Online <span aria-hidden="true">↗</span></h3><p>See a classic brick game with online multiplayer.</p></div>
+</a>
+<article class="showcase-card draw-card">
+<a class="showcase-media" href="https://youtu.be/_4BLv9Fzpa4" aria-label="Watch the TenIO Draw demo"><img src="assets/showcases/tenio-draw.webp" alt="TenIO Draw clients sharing a drawing canvas" loading="lazy"></a>
+<div class="showcase-copy"><p class="eyebrow">VIBE-CODED APP</p><h3>TenIO Draw</h3><p>Paint on a shared canvas from desktop and browser clients.</p><div class="showcase-links"><a href="https://github.com/tengames/tenio-draw">View source ↗</a><a href="https://youtu.be/_4BLv9Fzpa4">Watch demo ↗</a></div></div>
+</article>
+</div>
+</section>
+<section id="inside" class="inside">
+<div><p class="eyebrow">OPEN THE ZIP</p><h2>Ready for your next change.</h2><p>Start the TenIO server, open the desktop and browser clients, and try the shared interaction. The README walks you through each step.</p></div>
+<dl><div><dt>server / shared</dt><dd>TenIO Core, protocol and authoritative state</dd></div><div><dt>client-core</dt><dd>Shared LibGDX board and input</dd></div><div><dt>client-desktop / client-web</dt><dd>LWJGL3 and TeaVM launchers with platform transports</dd></div><div><dt>AGENTS.md / SKILL.md</dt><dd>Selected skill and project guidance</dd></div><div><dt>checkstyle.xml</dt><dd>Java naming, imports and code style checks</dd></div></dl>
+</section>
+</main>
+<footer class="wrap"><span>TenIO Workbench</span><a href="https://github.com/tengames/tenio-draw">Inspired by TenIO Draw ↗</a></footer>
+</body>
+</html>
