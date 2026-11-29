@@ -170,7 +170,7 @@ public final class NetworkImpl extends AbstractManager implements Network {
   @Override
   public int getMaximumStartingTimeInMilliseconds() {
     int httpServiceStartingTime = httpService.getMaximumStartingTimeInMilliseconds();
-    int webSocketServiceStartingTime = httpService.getMaximumStartingTimeInMilliseconds();
+    int webSocketServiceStartingTime = webSocketService.getMaximumStartingTimeInMilliseconds();
     int socketServiceStartingTime = socketService.getMaximumStartingTimeInMilliseconds();
 
     return Math.max(Math.max(httpServiceStartingTime, webSocketServiceStartingTime), socketServiceStartingTime);
@@ -222,6 +222,7 @@ public final class NetworkImpl extends AbstractManager implements Network {
   @Override
   public void setSocketAcceptorServerAddress(String serverAddress) {
     socketService.setAcceptorServerAddress(serverAddress);
+    webSocketService.setServerAddress(serverAddress);
   }
 
   @Override
@@ -349,7 +350,10 @@ public final class NetworkImpl extends AbstractManager implements Network {
       var nonSessionIterator = nonSessionRecipientPlayers.iterator();
       while (nonSessionIterator.hasNext()) {
         var player = nonSessionIterator.next();
-        eventManager.emit(ServerEvent.RECEIVED_MESSAGE_FROM_PLAYER, player, message);
+        // A response remains an outbound message even when the recipient no longer has a session.
+        // Emitting RECEIVED_MESSAGE_FROM_PLAYER here re-enters the client's command handler and can
+        // recursively execute the command that created this response.
+        eventManager.emit(ServerEvent.SEND_MESSAGE_TO_PLAYER, player, message);
       }
     }
 
@@ -384,9 +388,11 @@ public final class NetworkImpl extends AbstractManager implements Network {
                               TransportType transportType) {
     var packet = PacketImpl.newInstance();
     packet.setDataType(response.getDataType());
+    if (response.getDeliveryOptions() != null) {
+      packet.setDeliveryOptions(response.getDeliveryOptions());
+    }
     packet.setData(response.getContent().toBinaries());
     packet.needsEncrypted(response.needsEncrypted());
-    packet.setGuarantee(response.getGuarantee());
     packet.setRecipients(recipients);
     packet.setTransportType(transportType);
 

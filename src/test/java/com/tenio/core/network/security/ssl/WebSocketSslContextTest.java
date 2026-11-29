@@ -24,37 +24,31 @@ THE SOFTWARE.
 
 package com.tenio.core.network.security.ssl;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertNull;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.security.Security;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DisplayName("Unit Test Cases For WebSocketSslContext")
 class WebSocketSslContextTest {
 
-  @Test
-  @DisplayName("constructor does not throw even when keystore file is absent")
-  void testConstructorDoesNotThrowWhenKeystoreAbsent() {
-    assertDoesNotThrow(WebSocketSslContext::new);
-  }
-
-  @Test
-  @DisplayName("getServerContext returns null when keystore file is absent")
-  void testGetServerContextReturnsNullWhenKeystoreAbsent() {
-    WebSocketSslContext sslContext = new WebSocketSslContext();
-    assertNull(sslContext.getServerContext());
-  }
-
-  @Test
-  @DisplayName("constructor uses custom algorithm from Security property when set")
-  void testConstructorUsesCustomAlgorithmFromSecurityProperty() {
-    java.security.Security.setProperty("ssl.KeyManagerFactory.algorithm", "SunX509");
-    try {
-      WebSocketSslContext sslContext = new WebSocketSslContext();
-      assertNull(sslContext.getServerContext());
-    } finally {
-      java.security.Security.setProperty("ssl.KeyManagerFactory.algorithm", "");
+    @Test
+    @DisplayName("constructor fails fast when TLS configuration is unavailable")
+    void testConstructorFailsFastWhenKeystoreUnavailable() {
+        assertThrows(IllegalStateException.class, WebSocketSslContext::new);
     }
-  }
+
+    @Test
+    @DisplayName("constructor uses custom algorithm from Security property when set")
+    void testConstructorUsesCustomAlgorithmFromSecurityProperty() {
+        var originalAlgorithm = Security.getProperty("ssl.KeyManagerFactory.algorithm");
+        Security.setProperty("ssl.KeyManagerFactory.algorithm", "SunX509");
+        try {
+            assertThrows(IllegalStateException.class, WebSocketSslContext::new);
+        } finally {
+            Security.setProperty("ssl.KeyManagerFactory.algorithm", originalAlgorithm);
+        }
+    }
 }

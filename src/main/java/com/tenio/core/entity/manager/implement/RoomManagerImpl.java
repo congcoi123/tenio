@@ -27,6 +27,7 @@ package com.tenio.core.entity.manager.implement;
 import com.tenio.core.entity.Player;
 import com.tenio.core.entity.Room;
 import com.tenio.core.entity.define.result.RoomCreatedResult;
+import com.tenio.core.entity.discovery.RoomDirectory;
 import com.tenio.core.entity.implement.DefaultRoom;
 import com.tenio.core.entity.manager.RoomManager;
 import com.tenio.core.entity.setting.InitialRoomSetting;
@@ -40,6 +41,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -48,188 +50,195 @@ import java.util.stream.Collectors;
  */
 public final class RoomManagerImpl extends AbstractManager implements RoomManager {
 
-  private final Map<Long, Room> rooms;
-  private volatile List<Room> snapshotRoomsList;
-  private volatile int snapshotRoomCount;
-  private int maxRooms;
+    private final Map<Long, Room> rooms;
+    private final Object roomsLock;
+    private volatile RoomDirectory directory;
+    private volatile List<Room> snapshotRoomsList;
+    private volatile int snapshotRoomCount;
+    private volatile int maxRooms;
 
-  private RoomManagerImpl(EventManager eventManager) {
-    super(eventManager);
-    rooms = new HashMap<>();
-    snapshotRoomsList = new ArrayList<>();
-    maxRooms = DEFAULT_MAX_ROOMS;
-  }
-
-  /**
-   * Retrieves a new room manager instance.
-   *
-   * @param eventManager the instance of {@link EventManager}
-   * @return a new instance of {@link RoomManager}
-   */
-  public static RoomManager newInstance(EventManager eventManager) {
-    return new RoomManagerImpl(eventManager);
-  }
-
-  @Override
-  public void addRoom(Room room) {
-    if (containsRoomId(room.getId())) {
-      throw new AddedDuplicatedRoomException(room);
+    private RoomManagerImpl(EventManager eventManager) {
+        super(eventManager);
+        rooms = new HashMap<>();
+        roomsLock = new Object();
+        snapshotRoomsList = new ArrayList<>();
+        maxRooms = DEFAULT_MAX_ROOMS;
     }
 
-    synchronized (this) {
-      rooms.put(room.getId(), room);
-      snapshotRoomsList = rooms.values().stream().toList();
-      snapshotRoomCount = rooms.size();
-    }
-  }
-
-  @Override
-  public void addRoomWithOwner(Room room, InitialRoomSetting roomSetting, Player player)
-      throws AddedDuplicatedRoomException {
-    int roomCount = getRoomCount();
-    if (roomCount >= maxRooms) {
-      throw new CreatedRoomException(
-          String.format("Unable to create new room, reached limited the maximum room number: %d",
-              roomCount), RoomCreatedResult.REACHED_MAX_ROOMS);
+    /**
+     * Retrieves a new room manager instance.
+     *
+     * @param eventManager the instance of {@link EventManager}
+     * @return a new instance of {@link RoomManager}
+     */
+    public static RoomManager newInstance(EventManager eventManager) {
+        return new RoomManagerImpl(eventManager);
     }
 
-    room.configurePlayerManager(PlayerManagerImpl.newInstance(eventManager));
-    room.configurePlayerSlotGeneratedStrategy(roomSetting.getRoomPlayerSlotGeneratedStrategy());
-    room.configureRoomCredentialValidatedStrategy(roomSetting.getRoomCredentialValidatedStrategy());
-    room.setRoomRemoveMode(roomSetting.getRoomRemoveMode());
-    room.setName(roomSetting.getName());
-    room.setPassword(roomSetting.getPassword());
-    room.setActivated(roomSetting.isActivated());
-    room.setCapacity(roomSetting.getMaxParticipants(), roomSetting.getMaxSpectators());
-    room.setOwner(player);
-    if (roomSetting.getProperties() != null) {
-      roomSetting.getProperties().forEach(room::setProperty);
+    @Override
+    public void addRoom(Room room) {
+        synchronized (roomsLock) {
+            if (rooms.containsKey(room.getId())) {
+                throw new AddedDuplicatedRoomException(room);
+            }
+            if (rooms.size() >= maxRooms) {
+                throw new CreatedRoomException(
+                        String.format("Unable to create new room, reached limited the maximum room number: %d",
+                                rooms.size()), RoomCreatedResult.REACHED_MAX_ROOMS);
+            }
+            rooms.put(room.getId(), room);
+            snapshotRoomsList = rooms.values().stream().toList();
+            snapshotRoomCount = rooms.size();
+        }
     }
 
-    addRoom(room);
-  }
+    @Override
+    public void addRoomWithOwner(Room room, InitialRoomSetting roomSetting, Player player)
+            throws AddedDuplicatedRoomException {
+        room.configurePlayerManager(PlayerManagerImpl.newInstance(eventManager));
+        room.configurePlayerSlotGeneratedStrategy(roomSetting.getRoomPlayerSlotGeneratedStrategy());
+        room.configureRoomCredentialValidatedStrategy(roomSetting.getRoomCredentialValidatedStrategy());
+        room.setRoomRemoveMode(roomSetting.getRoomRemoveMode());
+        room.setName(roomSetting.getName());
+        room.setPassword(roomSetting.getPassword());
+        room.setActivated(roomSetting.isActivated());
+        room.setCapacity(roomSetting.getMaxParticipants(), roomSetting.getMaxSpectators());
+        room.setOwner(player);
+        if (roomSetting.getProperties() != null) {
+            roomSetting.getProperties().forEach(room::setProperty);
+        }
 
-  @Override
-  public Room createRoomWithOwner(InitialRoomSetting roomSetting, Player player) {
-    int roomCount = getRoomCount();
-    if (roomCount >= maxRooms) {
-      throw new CreatedRoomException(
-          String.format("Unable to create new room, reached limited the maximum room number: %d",
-              roomCount), RoomCreatedResult.REACHED_MAX_ROOMS);
+        addRoom(room);
     }
 
-    Room room = DefaultRoom.newInstance();
-    room.configurePlayerManager(PlayerManagerImpl.newInstance(eventManager));
-    room.configurePlayerSlotGeneratedStrategy(roomSetting.getRoomPlayerSlotGeneratedStrategy());
-    room.configureRoomCredentialValidatedStrategy(roomSetting.getRoomCredentialValidatedStrategy());
-    room.setRoomRemoveMode(roomSetting.getRoomRemoveMode());
-    room.setName(roomSetting.getName());
-    room.setPassword(roomSetting.getPassword());
-    room.setActivated(roomSetting.isActivated());
-    room.setCapacity(roomSetting.getMaxParticipants(), roomSetting.getMaxSpectators());
-    room.setOwner(player);
-    if (roomSetting.getProperties() != null) {
-      roomSetting.getProperties().forEach(room::setProperty);
+    @Override
+    public Room createRoomWithOwner(InitialRoomSetting roomSetting, Player player) {
+        Room room = DefaultRoom.newInstance();
+        room.configurePlayerManager(PlayerManagerImpl.newInstance(eventManager));
+        room.configurePlayerSlotGeneratedStrategy(roomSetting.getRoomPlayerSlotGeneratedStrategy());
+        room.configureRoomCredentialValidatedStrategy(roomSetting.getRoomCredentialValidatedStrategy());
+        room.setRoomRemoveMode(roomSetting.getRoomRemoveMode());
+        room.setName(roomSetting.getName());
+        room.setPassword(roomSetting.getPassword());
+        room.setActivated(roomSetting.isActivated());
+        room.setCapacity(roomSetting.getMaxParticipants(), roomSetting.getMaxSpectators());
+        room.setOwner(player);
+        if (roomSetting.getProperties() != null) {
+            roomSetting.getProperties().forEach(room::setProperty);
+        }
+
+        addRoom(room);
+
+        return room;
     }
 
-    addRoom(room);
-
-    return room;
-  }
-
-  @Override
-  public synchronized boolean containsRoomId(long roomId) {
-    return rooms.containsKey(roomId);
-  }
-
-  @Override
-  public boolean containsSnapshotRoomName(String roomName) {
-    return snapshotRoomsList.stream().anyMatch(room -> room.getName().equals(roomName));
-  }
-
-  @Override
-  public synchronized Room getRoomById(long roomId) {
-    return rooms.get(roomId);
-  }
-
-  @Override
-  public List<Room> getSnapshotRoomsListByName(String roomName) {
-    return snapshotRoomsList.stream().filter(room -> room.getName().equals(roomName))
-            .collect(Collectors.toList());
-  }
-
-  @Override
-  public void computeRooms(Consumer<Iterator<Room>> onComputed) {
-    synchronized (this) {
-      onComputed.accept(rooms.values().iterator());
-    }
-  }
-
-  @Override
-  public List<Room> getSnapshotRoomsList() {
-    return snapshotRoomsList;
-  }
-
-  @Override
-  public List<Room> getRoomsList() {
-    synchronized (this) {
-      snapshotRoomsList = rooms.values().stream().toList();
-      return getSnapshotRoomsList();
-    }
-  }
-
-  @Override
-  public void removeRoomById(long roomId) {
-    synchronized (this) {
-      rooms.remove(roomId);
-      snapshotRoomsList = rooms.values().stream().toList();
-      snapshotRoomCount = rooms.size();
-    }
-  }
-
-  @Override
-  public void changeRoomName(Room room, String roomName) {
-    room.setName(roomName);
-  }
-
-  @Override
-  public void changeRoomPassword(Room room, String roomPassword) {
-    room.setPassword(roomPassword);
-  }
-
-  @Override
-  public void changeRoomCapacity(Room room, int maxParticipants, int maxSpectators) {
-    if (maxParticipants <= room.getSnapshotParticipantCount()) {
-      throw new IllegalArgumentException(String.format(
-          "Unable to assign the new max participants number: %d, "
-              + "because it's less than the current number of participants: %d",
-          maxParticipants, room.getSnapshotParticipantCount()));
-    }
-    if (maxSpectators <= room.getSnapshotSpectatorCount()) {
-      throw new IllegalArgumentException(String.format(
-          "Unable to assign the new max spectator number: %d, "
-              + "because it's less than the current number of spectator: %d",
-          maxSpectators, room.getSnapshotSpectatorCount()));
+    @Override
+    public boolean containsRoomId(long roomId) {
+        synchronized (roomsLock) {
+            return rooms.containsKey(roomId);
+        }
     }
 
-    room.setCapacity(maxParticipants, maxSpectators);
-  }
-
-  @Override
-  public int getSnapshotRoomCount() {
-    return snapshotRoomCount;
-  }
-
-  @Override
-  public int getRoomCount() {
-    synchronized (this) {
-      snapshotRoomCount = rooms.size();
-      return getSnapshotRoomCount();
+    @Override
+    public boolean containsSnapshotRoomName(String roomName) {
+        return snapshotRoomsList.stream().anyMatch(room -> room.getName().equals(roomName));
     }
-  }
 
-  @Override
-  public void configureMaxRooms(int maxRooms) {
-    this.maxRooms = maxRooms;
-  }
+    @Override
+    public Room getRoomById(long roomId) {
+        synchronized (roomsLock) {
+            return rooms.get(roomId);
+        }
+    }
+
+    @Override
+    public List<Room> getSnapshotRoomsListByName(String roomName) {
+        return snapshotRoomsList.stream().filter(room -> room.getName().equals(roomName))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public void computeRooms(Consumer<Iterator<Room>> onComputed) {
+        List<Room> roomsSnapshot;
+        synchronized (roomsLock) {
+            roomsSnapshot = new ArrayList<>(rooms.values());
+        }
+        onComputed.accept(roomsSnapshot.iterator());
+    }
+
+    @Override
+    public List<Room> getSnapshotRoomsList() {
+        return snapshotRoomsList;
+    }
+
+    @Override
+    public List<Room> getRoomsList() {
+        synchronized (roomsLock) {
+            snapshotRoomsList = rooms.values().stream().toList();
+            return getSnapshotRoomsList();
+        }
+    }
+
+    @Override
+    public void removeRoomById(long roomId) {
+        synchronized (roomsLock) {
+            rooms.remove(roomId);
+            if (directory != null) {
+                directory.remove(roomId);
+            }
+            snapshotRoomsList = rooms.values().stream().toList();
+            snapshotRoomCount = rooms.size();
+        }
+    }
+
+    @Override
+    public void changeRoomName(Room room, String roomName) {
+        room.setName(roomName);
+        refreshDiscovery(room);
+    }
+
+    @Override
+    public void changeRoomPassword(Room room, String roomPassword) {
+        room.setPassword(roomPassword);
+    }
+
+    @Override
+    public void changeRoomCapacity(Room room, int maxParticipants, int maxSpectators) {
+        room.changeCapacity(maxParticipants, maxSpectators);
+        refreshDiscovery(room);
+    }
+
+    @Override
+    public int getSnapshotRoomCount() {
+        return snapshotRoomCount;
+    }
+
+    @Override
+    public int getRoomCount() {
+        synchronized (roomsLock) {
+            snapshotRoomCount = rooms.size();
+            return getSnapshotRoomCount();
+        }
+    }
+
+    @Override
+    public void configureMaxRooms(int maxRooms) {
+        this.maxRooms = maxRooms;
+    }
+
+    @Override
+    public RoomDirectory enableDiscovery(Set<String> fields, int maximumRooms, int maximumSubscriptions) {
+        synchronized (roomsLock) {
+            if (directory != null) {
+                throw new IllegalStateException("Room discovery already enabled");
+            }
+            directory = new RoomDirectory(fields, maximumRooms, maximumSubscriptions);
+            return directory;
+        }
+    }
+
+    @Override
+    public RoomDirectory getDirectory() {
+        return directory;
+    }
 }

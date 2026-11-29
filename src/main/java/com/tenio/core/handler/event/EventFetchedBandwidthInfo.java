@@ -24,10 +24,7 @@ THE SOFTWARE.
 
 package com.tenio.core.handler.event;
 
-import com.tenio.core.configuration.define.CoreConfigurationType;
 import com.tenio.core.processor.AbstractProcessor;
-import com.tenio.core.exception.OutboundQueueFullException;
-import com.tenio.core.exception.OutboundQueuePolicyViolationException;
 import com.tenio.core.network.entity.outbound.packet.OutboundQueue;
 import com.tenio.core.network.entity.outbound.packet.policy.OutboundQueuePolicy;
 
@@ -59,12 +56,10 @@ public interface EventFetchedBandwidthInfo {
    *                                      dropped packets which could not sent to clients side
    *                                      because outbound queue is full and could not hold any
    *                                      written packet
-   * @see CoreConfigurationType#INTERVAL_TRAFFIC_COUNTER
    * @see AbstractProcessor
    * @see OutboundQueue
    * @see OutboundQueuePolicy
-   * @see OutboundQueuePolicyViolationException
-   * @see OutboundQueueFullException
+   * @see OutboundQueue.Admission
    */
   void onFetchedBandwidthInfo(long readBytes, long readPackets, long readDroppedPackets, long writtenBytes,
                               long writtenPackets, long writtenDroppedPacketsByPolicy,

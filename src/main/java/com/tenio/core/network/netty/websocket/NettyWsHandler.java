@@ -24,6 +24,7 @@ THE SOFTWARE.
 
 package com.tenio.core.network.netty.websocket;
 
+import com.tenio.common.utility.TimeUtility;
 import com.tenio.common.logger.SystemLogger;
 import com.tenio.core.configuration.define.ServerEvent;
 import com.tenio.core.entity.define.mode.ConnectionDisconnectMode;
@@ -37,10 +38,17 @@ import com.tenio.core.network.security.filter.ConnectionFilter;
 import com.tenio.core.network.statistic.NetworkReaderStatistic;
 import com.tenio.core.network.utility.SocketUtility;
 import com.tenio.core.network.codec.decoder.BinaryPacketDecoder;
+import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.handler.codec.http.websocketx.BinaryWebSocketFrame;
+import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame;
+import io.netty.handler.codec.http.websocketx.PingWebSocketFrame;
+import io.netty.handler.codec.http.websocketx.PongWebSocketFrame;
+import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
+import io.netty.util.ReferenceCountUtil;
 import java.io.IOException;
+import java.net.InetSocketAddress;
 
 /**
  * Receive all messages sent from clients side. It converts serialize data to a system's object
@@ -105,19 +113,54 @@ public final class NettyWsHandler extends ChannelInboundHandlerAdapter {
 
   @Override
   public void channelRead(ChannelHandlerContext ctx, Object raw) {
-    // only allow this type of frame
-    if (raw instanceof BinaryWebSocketFrame) {
+    try {
+      if (raw instanceof PingWebSocketFrame ping) {
+        ctx.writeAndFlush(new PongWebSocketFrame(ping.content().retain()));
+        return;
+      }
+      if (raw instanceof CloseWebSocketFrame close) {
+        ctx.writeAndFlush(close.retain()).addListener(future -> {
+          try {
+            var session = sessionManager.getSessionByWebSocket(ctx.channel());
+            if (session != null && session.isActivated()) {
+              session.close(ConnectionDisconnectMode.CLIENT_REQUEST,
+                  PlayerDisconnectMode.CLIENT_REQUEST);
+            }
+          } catch (IOException exception) {
+            if (logger.isErrorEnabled()) {
+              logger.error(exception, "Unable to close WebSocket session");
+            }
+          } finally {
+            ctx.close();
+          }
+        });
+        return;
+      }
+      if (raw instanceof TextWebSocketFrame) {
+        ctx.writeAndFlush(new CloseWebSocketFrame(1003, "Binary TenIO messages required"))
+            .addListener(ChannelFutureListener.CLOSE);
+        return;
+      }
+      // only allow this type of frame
+      if (!(raw instanceof BinaryWebSocketFrame frame)) {
+        return;
+      }
       // convert the BinaryWebSocketFrame to bytes' array
-      var buffer = ((BinaryWebSocketFrame) raw).content();
+      var buffer = frame.content();
       var binaries = new byte[buffer.readableBytes()];
       buffer.getBytes(buffer.readerIndex(), binaries);
-      buffer.release();
+      if (binaries.length == 0) {
+        ctx.writeAndFlush(new CloseWebSocketFrame(1002, "Empty TenIO packet"))
+            .addListener(ChannelFutureListener.CLOSE);
+        return;
+      }
 
       var session = sessionManager.getSessionByWebSocket(ctx.channel());
 
       if (session == null) {
         try {
-          var address = ctx.channel().remoteAddress().toString();
+          var address = ((InetSocketAddress) ctx.channel().remoteAddress())
+              .getAddress().getHostAddress();
           connectionFilter.validateAndAddAddress(address);
         } catch (RefusedConnectionAddressException exception) {
           if (logger.isErrorEnabled()) {
@@ -126,6 +169,7 @@ public final class NettyWsHandler extends ChannelInboundHandlerAdapter {
           // handle refused connection, it should send to the client the reason before closing connection
           eventManager.emit(ServerEvent.WEBSOCKET_CONNECTION_REFUSED, ctx.channel(), exception);
           ctx.channel().close();
+          return;
         }
 
         session = sessionManager.createWebSocketSession(ctx.channel());
@@ -147,6 +191,9 @@ public final class NettyWsHandler extends ChannelInboundHandlerAdapter {
       }
 
       session.addReadBytes(binaries.length);
+      if (binaries.length > 0) {
+        session.setLastReliableReadTime(TimeUtility.currentTimeMillis());
+      }
       networkReaderStatistic.updateReadBytes(binaries.length);
       networkReaderStatistic.updateReadPackets(1);
 
@@ -161,6 +208,8 @@ public final class NettyWsHandler extends ChannelInboundHandlerAdapter {
           networkReaderStatistic.updateReadDroppedPackets(1);
         }
       }
+    } finally {
+      ReferenceCountUtil.release(raw);
     }
   }
 
@@ -183,6 +232,7 @@ public final class NettyWsHandler extends ChannelInboundHandlerAdapter {
         logger.error(cause, "Exception was occurred on channel: ", ctx.channel().toString());
       }
     }
+    ctx.close();
   }
 }
 
