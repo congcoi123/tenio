@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="https://central.sonatype.com/artifact/io.github.congcoi123/tenio-core"><img src="https://img.shields.io/maven-central/v/io.github.congcoi123/tenio-core.svg" alt="Maven Central"></a>
+  <a href="https://central.sonatype.com/artifact/io.github.congcoi123/tenio-client"><img src="https://img.shields.io/maven-central/v/io.github.congcoi123/tenio-client.svg?label=Java%20SDK" alt="Java Client SDK on Maven Central"></a>
   <a href="https://javadoc.io/doc/io.github.congcoi123/tenio-core"><img src="https://javadoc.io/badge2/io.github.congcoi123/tenio-core/javadoc.svg" alt="Javadoc"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="Contributions welcome"></a>
@@ -17,6 +18,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#official-java-client-sdk">Java Client SDK</a> ·
   <a href="https://github.com/congcoi123/tenio-examples">Examples</a> ·
   <a href="https://github.com/congcoi123/tenio-core#readme">Core guide</a> ·
   <a href="https://github.com/congcoi123/tenio/wiki">Wiki</a>
@@ -26,7 +28,7 @@
 
 TenIO is an open-source Java NIO framework for multiplayer game servers. Handle player connections, rooms, messages, and game logic through Java classes and annotations. Choose the transports your game needs, then add monitoring and diagnostics through startup profiles.
 
-Use the runnable examples to explore the networking flow, or connect a client built with libGDX, Unity, Cocos2d-x, or Phaser.
+Use **TenIO Core 1.1.0** for the server and the official **TenIO Java Client SDK 1.0.0** for Java applications. The SDK supports Java 7+ and integrates with LibGDX, console applications, Swing and other Java frameworks. Explore the runnable examples to learn the networking flow.
 
 ## What you can build with
 
@@ -56,20 +58,20 @@ Use the runnable examples to explore the networking flow, or connect a client bu
 
 ## Quick start
 
-Install **JDK 21+** and **Maven**. To run a server with a matching example client:
+Install **JDK 21+** and **Maven**. To run an example server:
 
 ```sh
 git clone https://github.com/congcoi123/tenio-examples.git
 cd tenio-examples
 mvn test package
-java -jar target/tenio-examples-1.0.0-jar-with-dependencies.jar configuration.example1.xml
+java -jar target/tenio-examples-1.1.0-jar-with-dependencies.jar configuration.example1.xml
 ```
 
-The assembled JAR starts example 1's login server. Run its matching client from the examples project in another JVM.
+The assembled JAR starts example 1's login server. For the official SDK walkthrough, follow [example 14](https://github.com/congcoi123/tenio-examples#example-14-standalone-java-client-sdk), which provides a matching application protocol and server entry point.
 
-TCP uses port **8032** unless the example configuration says otherwise. Start the server before its client and run separate examples in separate JVMs. See the [examples README](https://github.com/congcoi123/tenio-examples#readme) for entry points and configuration files.
+TCP uses port **8032** unless the example configuration says otherwise. Start the server before connecting the SDK and run separate examples in separate JVMs. See the [examples README](https://github.com/congcoi123/tenio-examples#readme) for entry points and configuration files.
 
-If the 1.0.0 artifacts are not yet available from Maven Central, build and install `tenio-common`, `tenio-core`, and `tenio-engine` locally in that order with `mvn -Dgpg.skip=true install`, then build the examples again.
+If the required artifacts are not yet available from Maven Central, build and install `tenio-common:1.0.0`, `tenio-core:1.1.0`, and `tenio-engine:1.0.0` locally in that order with `mvn -Dgpg.skip=true install`, then build the examples again.
 
 ### Add TenIO to your application
 
@@ -77,7 +79,7 @@ If the 1.0.0 artifacts are not yet available from Maven Central, build and insta
 <dependency>
     <groupId>io.github.congcoi123</groupId>
     <artifactId>tenio-core</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
 </dependency>
 ```
 
@@ -162,18 +164,39 @@ Without a graphical monitor window, the `history` profile writes investigation r
 | Examples 6–8 | TCP echo load generation, WebSocket rooms, and HTTP requests. |
 | Example 11 | Desktop monitoring and custom commands. |
 | Example 12 | Profile-selected components, bean factories, field injection, and event handlers. |
+| Example 13 | Command execution, recovery, room discovery, replicated state and response delivery. |
+| Example 14 | Official Java SDK integration, manual listeners, transports, rooms and recovery. |
 
-The [examples repository](https://github.com/congcoi123/tenio-examples) includes Java clients and server configurations. Its sample compression and encryption classes are pass-through teaching placeholders. Add suitable implementations for your application.
+The [examples repository](https://github.com/congcoi123/tenio-examples) includes runnable servers, configurations and an official SDK walkthrough. Its sample compression and encryption classes are pass-through teaching placeholders. Add suitable implementations for your application.
 
 For a Kotlin showcase, visit [Lonely Dragon](https://github.com/congcoi123/lonely-dragon).
 
-## Choose your client
+## Official Java Client SDK
 
-| Cocos2d-x | libGDX | Unity | Phaser |
-| :---: | :---: | :---: | :---: |
-| [<img src="assets/cocos2dx-logo.png" width="120" alt="Cocos2d-x client">](https://github.com/congcoi123/tenio-cocos2dx) | [<img src="assets/libgdx-logo.png" width="120" alt="libGDX client">](https://github.com/congcoi123/tenio-libgdx) | [<img src="assets/unity-logo.png" width="120" alt="Unity client">](https://github.com/congcoi123/tenio-unity) | [<img src="assets/phaserjs-logo.png" width="120" alt="Phaser client">](https://github.com/congcoi123/tenio-phaserjs) |
+The [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) is the official Java client for TenIO. It runs on **Java 7+**, uses explicitly registered event listeners instead of annotation scanning, and lets the application choose the thread that dispatches callbacks.
 
-These companion projects illustrate client integration. Check each project's README for its supported tools and protocol compatibility.
+| Capability | SDK support |
+| --- | --- |
+| Transports | TCP, TLS, WebSocket, UDP and an HTTP helper. |
+| Payloads | Zero and MessagePack data containers and serialization. |
+| Integration | Standalone Java, LibGDX, console applications and Swing; no dependency on a game framework. |
+| Event dispatch | Register listeners manually and call `pollEvents()` from the application loop or render thread. |
+| Connection lifecycle | Explicit connect/disconnect, configurable stream heartbeat and UDP keepalive, and application-driven recovery helpers. |
+| Development tools | Console and native-style Swing tools in the SDK repository. |
+
+Add the SDK to your **Java application's** `pom.xml` using its [Maven Central coordinates](https://central.sonatype.com/artifact/io.github.congcoi123/tenio-client/1.0.0):
+
+```xml
+<dependency>
+    <groupId>io.github.congcoi123</groupId>
+    <artifactId>tenio-client</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
+
+Maven resolves the dependency from Central without a custom repository. Client applications do not need Core or Engine as runtime dependencies. **Core 1.1.0 requires Java 21+; SDK 1.0.0 supports Java 7+.** Their release versions are independent.
+
+Login fields, command envelopes and room messages belong to the application's protocol. The SDK does not automatically log in a player or choose gameplay commands. See the [SDK README](https://github.com/congcoi123/tenio-java-client-sdk#readme) for setup and listener examples, [example 14](https://github.com/congcoi123/tenio-examples#example-14-standalone-java-client-sdk) for an end-to-end walkthrough, and [TenIO Draw](https://github.com/tengames/tenio-draw) for a complete collaborative drawing application using the SDK on desktop.
 
 ## Project map
 
@@ -183,11 +206,14 @@ These companion projects illustrate client integration. Check each project's REA
 | [tenio-common](https://github.com/congcoi123/tenio-common) | Shared framework utilities. |
 | [tenio-core](https://github.com/congcoi123/tenio-core) | Networking, sessions, rooms, events, configuration, scheduling, and operations. |
 | [tenio-engine](https://github.com/congcoi123/tenio-engine) | Game-related handlers and engine utilities. |
-| [tenio-examples](https://github.com/congcoi123/tenio-examples) | Runnable servers, clients, and feature demonstrations. |
+| [tenio-examples](https://github.com/congcoi123/tenio-examples) | Runnable servers, configurations and feature demonstrations. |
+| [tenio-java-client-sdk](https://github.com/congcoi123/tenio-java-client-sdk) | Official standalone Java 7+ SDK and console/Swing tools. |
+| [tenio-draw](https://github.com/tengames/tenio-draw) | Collaborative drawing showcase with a TenIO server and SDK integration. |
 
 ## Documentation and community
 
 - [Core guide](https://github.com/congcoi123/tenio-core#readme) and [API reference](https://javadoc.io/doc/io.github.congcoi123/tenio-core).
+- [Java Client SDK guide](https://github.com/congcoi123/tenio-java-client-sdk#readme).
 - [Wiki](https://github.com/congcoi123/tenio/wiki) and [documentation directory](documentations).
 - [Report an issue](https://github.com/congcoi123/tenio/issues), read the [contributing guide](CONTRIBUTING.md), or join [Discord](https://discord.gg/ybkNU87Psy).
 
