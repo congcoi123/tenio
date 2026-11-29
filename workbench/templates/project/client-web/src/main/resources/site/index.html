@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>@TITLE@</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #101119; color: #f5f5ff; font: 1rem system-ui, sans-serif; }
+        form { display: flex; gap: .5rem; align-items: center; padding: .5rem; height: 3.75rem; }
+        input { flex: 1 1 12rem; min-width: 0; }
+        input, button { font: inherit; min-height: 2.75rem; }
+        #canvas { display: block; width: 100%; height: calc(100dvh - 3.75rem); touch-action: none; }
+        #status { margin: 0 .5rem; }
+        @media (max-width: 500px) {
+            label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        }
+    </style>
+    <script defer src="msgpack.min.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="browser.js"></script>
+</head>
+<body>
+    <form>
+        <label for="endpoint">WebSocket server</label>
+        <input type="url" id="endpoint" name="ws" required>
+        <button>Connect</button>
+    </form>
+    <p id="status" role="status" hidden></p>
+    <canvas id="canvas" aria-label="Shared board"></canvas>
+</body>
+</html>
