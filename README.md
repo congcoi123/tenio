@@ -18,6 +18,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#tenio-workbench">Workbench</a> ·
   <a href="#official-java-client-sdk">Java Client SDK</a> ·
   <a href="https://github.com/congcoi123/tenio-examples">Examples</a> ·
   <a href="https://github.com/congcoi123/tenio-core#readme">Core guide</a> ·
@@ -55,6 +56,12 @@ Use **TenIO Core 1.1.0** for the server and the official **TenIO Java Client SDK
 ### Movement simulation
 
 ![TenIO movement simulation from example 4](assets/movement-simulation-example-4.gif)
+
+## TenIO Workbench
+
+Generate a TenIO and LibGDX starter for a multiplayer game or collaborative app. Choose a template, set the project name and Java package, and download a Maven project with a TenIO server, a shared LibGDX client, desktop and web launchers, and a guide for continuing with a coding agent.
+
+[Open TenIO Workbench](https://congcoi123.dev/tenio-workbench) · [View the GitHub repository](https://github.com/congcoi123/tenio-workbench)
 
 ## Quick start
 
@@ -208,6 +215,7 @@ Login fields, command envelopes and room messages belong to the application's pr
 | [tenio-engine](https://github.com/congcoi123/tenio-engine) | Game-related handlers and engine utilities. |
 | [tenio-examples](https://github.com/congcoi123/tenio-examples) | Runnable servers, configurations and feature demonstrations. |
 | [tenio-java-client-sdk](https://github.com/congcoi123/tenio-java-client-sdk) | Official standalone Java 7+ SDK and console/Swing tools. |
+| [tenio-workbench](https://github.com/congcoi123/tenio-workbench) | Browser-based project generator for TenIO and LibGDX. [Open the website](https://congcoi123.dev/tenio-workbench). |
 | [tenio-draw](https://github.com/tengames/tenio-draw) | Collaborative drawing showcase with a TenIO server and SDK integration. |
 
 ## Documentation and community
