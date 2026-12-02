@@ -5,14 +5,14 @@ import com.tenio.common.data.DataCollection;
 import com.tenio.common.data.msgpack.element.MsgPackMap;
 import com.tenio.common.data.zero.ZeroMap;
 import com.tenio.core.bootstrap.annotation.Autowired;
-import com.tenio.core.bootstrap.annotation.ClientCommand;
+import @TENIO_ANNOTATION_PACKAGE@.ClientCommand;
 import com.tenio.core.command.client.AbstractClientCommandHandler;
 import com.tenio.core.entity.Player;
-
+@HOST_IMPORT@
 /**
  * Applies a bounded edit or checkpoint action to the shared workspace.
  */
-@ClientCommand(value = Protocol.UPDATE, name = "Update workspace")
+@HOST_ANNOTATION@@ClientCommand(value = Protocol.UPDATE, name = "Update workspace")
 public final class UpdateCommand extends AbstractClientCommandHandler<Player, DataCollection> {
 
     @Autowired

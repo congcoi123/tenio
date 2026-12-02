@@ -14,7 +14,12 @@ def load_files(folder):
 
 
 root = Path(__file__).resolve().parent.parent / "templates"
+runtime_config = json.loads((root / "runtimes.json").read_text(encoding="utf-8"))
 manifest = {
+    "runtimes": {
+        name: {"tokens": tokens, "files": load_files(root / "runtimes" / name)}
+        for name, tokens in runtime_config.items()
+    },
     "project": load_files(root / "project"),
     "skills": {
         folder.name: load_files(folder)

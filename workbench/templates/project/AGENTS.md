@@ -13,3 +13,6 @@ Follow the TenIO Draw module structure. Put screens, input, shared client state 
 `client-core`. Keep the official SDK and LWJGL3 in `client-desktop`, and keep TeaVM, browser APIs and MessagePack
 in `client-web`. The `shared` module contains the protocol. Use the generated README to build and serve the TeaVM
 bundle and verify it against the same TenIO server as desktop.
+
+The selected server mode is **@SERVER_RUNTIME@**. @SERVER_OWNERSHIP@
+Keep this lifecycle when extending the starter.

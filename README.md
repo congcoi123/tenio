@@ -18,6 +18,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#framework-integrations">Framework integrations</a> ·
   <a href="#tenio-workbench">Workbench</a> ·
   <a href="#official-java-client-sdk">Java Client SDK</a> ·
   <a href="https://github.com/congcoi123/tenio-examples">Examples</a> ·
@@ -27,9 +28,9 @@
 
 # TenIO
 
-TenIO is an open-source Java NIO framework for multiplayer game servers. Handle player connections, rooms, messages, and game logic through Java classes and annotations. Choose the transports your game needs, then add monitoring and diagnostics through startup profiles.
+TenIO is an open-source Java NIO framework for multiplayer game servers. Handle player connections, rooms, messages, and game logic through Java classes and annotations. Choose the transports your game needs, then add monitoring and diagnostics through startup profiles. Run TenIO standalone or embed it in a Spring Boot, Micronaut, Quarkus, or Vert.x application.
 
-Use **TenIO Core 1.1.0** for the server and the official **TenIO Java Client SDK 1.0.0** for Java applications. The SDK supports Java 7+ and integrates with LibGDX, console applications, Swing and other Java frameworks. Explore the runnable examples to learn the networking flow.
+Use **TenIO Core 1.2.0** for the server and the official **TenIO Java Client SDK 1.0.0** for Java applications. The SDK supports Java 7+ and integrates with LibGDX, console applications, Swing and other Java frameworks. Explore the runnable examples to learn the networking flow.
 
 ## What you can build with
 
@@ -38,6 +39,7 @@ Use **TenIO Core 1.1.0** for the server and the official **TenIO Java Client SDK
 | Networking | TCP, UDP, WebSocket, and HTTP support for game traffic and service endpoints. |
 | Game server lifecycle | Player sessions, rooms, channels, and event handlers for connection and gameplay flows. |
 | Application structure | Components, dependency injection, bean factories, and startup profiles. |
+| Framework integrations | Host-managed startup and shutdown, with game handlers that can use application services. |
 | Commands | Annotated client commands with optional names, descriptions, and per-player rate limits; extensible system commands. |
 | Scheduling | `@Scheduled` methods with intervals or cron expressions, optional thread names, and profile selection. |
 | Operations | A local desktop monitor, live statistics, player charts, session and room inspection, and queue diagnostics. |
@@ -59,7 +61,7 @@ Use **TenIO Core 1.1.0** for the server and the official **TenIO Java Client SDK
 
 ## TenIO Workbench
 
-Generate a TenIO and LibGDX starter for a multiplayer game or collaborative app. Choose a template, set the project name and Java package, and download a Maven project with a TenIO server, a shared LibGDX client, desktop and web launchers, and a guide for continuing with a coding agent.
+Generate a TenIO and LibGDX starter for a multiplayer game or collaborative app. Choose a template and server mode, set the project name and Java package, and download a Maven project with a TenIO server, a shared LibGDX client, desktop and web launchers, and a guide for continuing with a coding agent.
 
 [Open TenIO Workbench](https://congcoi123.dev/tenio-workbench) · [View the GitHub repository](https://github.com/congcoi123/tenio-workbench)
 
@@ -71,22 +73,32 @@ Install **JDK 21+** and **Maven**. To run an example server:
 git clone https://github.com/congcoi123/tenio-examples.git
 cd tenio-examples
 mvn test package
-java -jar target/tenio-examples-1.1.0-jar-with-dependencies.jar configuration.example1.xml
+java -jar target/tenio-examples-1.2.0-jar-with-dependencies.jar configuration.example1.xml
 ```
 
 The assembled JAR starts example 1's login server. For the official SDK walkthrough, follow [example 14](https://github.com/congcoi123/tenio-examples#example-14-standalone-java-client-sdk), which provides a matching application protocol and server entry point.
 
 TCP uses port **8032** unless the example configuration says otherwise. Start the server before connecting the SDK and run separate examples in separate JVMs. See the [examples README](https://github.com/congcoi123/tenio-examples#readme) for entry points and configuration files.
 
-If the required artifacts are not yet available from Maven Central, build and install `tenio-common:1.0.0`, `tenio-core:1.1.0`, and `tenio-engine:1.0.0` locally in that order with `mvn -Dgpg.skip=true install`, then build the examples again.
+If Maven cannot resolve the TenIO artifacts, install the matching releases locally before building the examples. Install `tenio-common:1.0.0`, `tenio-core:1.2.0`, and `tenio-engine:1.0.0` in that order with `mvn -Dgpg.skip=true install`. If needed, install the [Java Client SDK 1.0.0](#official-java-client-sdk) from its `sdk/pom.xml`.
 
-### Add TenIO to your application
+The examples build also uses the Spring Boot, Micronaut, and Vert.x integrations. If Maven cannot resolve them, install them from the `tenio-core` repository root:
+
+```sh
+mvn -f integrations/spring-boot/pom.xml -Dgpg.skip=true install
+mvn -f integrations/micronaut/pom.xml -Dgpg.skip=true install
+mvn -f integrations/vertx/pom.xml -Dgpg.skip=true install
+```
+
+For the separate Quarkus example, follow the [Example 17 walkthrough](https://github.com/congcoi123/tenio-examples/blob/master/docs/example17.md).
+
+### Run TenIO standalone
 
 ```xml
 <dependency>
     <groupId>io.github.congcoi123</groupId>
     <artifactId>tenio-core</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
 </dependency>
 ```
 
@@ -123,6 +135,31 @@ public final class WelcomeHandler extends AbstractHandler implements EventPlayer
 ```
 
 Place the handler in the bootstrap's scanned package. This handler responds after login; [example 1](https://github.com/congcoi123/tenio-examples/tree/master/src/main/java/com/tenio/examples/example1) shows the connection and login flow. The [core guide](https://github.com/congcoi123/tenio-core#all-supported-events) lists supported event interfaces.
+
+## Framework integrations
+
+Embed TenIO in the same JVM as your application. The host starts and stops TenIO with its own lifecycle. TenIO handles game networking, sessions, events, and client commands. Game handlers can call services from the host application, such as a Spring-managed leaderboard backed by a database.
+
+All integration artifacts use the Maven group ID `io.github.congcoi123` and version **1.2.0**. Each brings in TenIO Core **1.2.0** transitively. The combinations below were verified with **JDK 21**.
+
+| Framework | Verified version | Maven artifact | How it connects to TenIO | Runnable example |
+| --- | --- | --- | --- | --- |
+| [Spring Boot](https://github.com/congcoi123/tenio-core/tree/master/integrations/spring-boot) | 4.2.0 | `tenio-spring-boot-starter` | Spring discovers handlers through the starter's composed annotations and injects application services. | [15 · Leaderboard with TCP, HTTP, JPA, and H2](https://github.com/congcoi123/tenio-examples/blob/master/docs/example15.md) |
+| [Micronaut](https://github.com/congcoi123/tenio-core/tree/master/integrations/micronaut) | 4.9.4 | `tenio-micronaut` | The Micronaut context supplies its managed handlers and services. | [16 · Greeting command with an injected service](https://github.com/congcoi123/tenio-examples/blob/master/docs/example16.md) |
+| [Quarkus](https://github.com/congcoi123/tenio-core/tree/master/integrations/quarkus) | 3.33.5 (JVM mode) | `tenio-quarkus` | Quarkus creates CDI beans and supplies them to TenIO through `TenioComponents`. | [17 · Greeting command with CDI](https://github.com/congcoi123/tenio-examples/blob/master/docs/example17.md) |
+| [Vert.x](https://github.com/congcoi123/tenio-core/tree/master/integrations/vertx) | 5.0.12 | `tenio-vertx` | `TenioVerticle` manages TenIO startup and shutdown on Vert.x worker threads. | [18 · Greeting command using the Vert.x event bus](https://github.com/congcoi123/tenio-examples/blob/master/docs/example18.md) |
+
+For a Spring Boot application, add the starter to your existing Maven project:
+
+```xml
+<dependency>
+    <groupId>io.github.congcoi123</groupId>
+    <artifactId>tenio-spring-boot-starter</artifactId>
+    <version>1.2.0</version>
+</dependency>
+```
+
+Choose the artifact that matches your host framework and follow its setup guide in the table. Use `tenio-core` directly for a standalone server.
 
 ## Inspect your server while you develop
 
@@ -173,6 +210,7 @@ Without a graphical monitor window, the `history` profile writes investigation r
 | Example 12 | Profile-selected components, bean factories, field injection, and event handlers. |
 | Example 13 | Command execution, recovery, room discovery, replicated state and response delivery. |
 | Example 14 | Official Java SDK integration, manual listeners, transports, rooms and recovery. |
+| [Examples 15–18](#framework-integrations) | Spring Boot, Micronaut, Quarkus, and Vert.x integrations. |
 
 The [examples repository](https://github.com/congcoi123/tenio-examples) includes runnable servers, configurations and an official SDK walkthrough. Its sample compression and encryption classes are pass-through teaching placeholders. Add suitable implementations for your application.
 
@@ -201,7 +239,7 @@ Add the SDK to your **Java application's** `pom.xml` using its [Maven Central co
 </dependency>
 ```
 
-Maven resolves the dependency from Central without a custom repository. Client applications do not need Core or Engine as runtime dependencies. **Core 1.1.0 requires Java 21+; SDK 1.0.0 supports Java 7+.** Their release versions are independent.
+Maven resolves the dependency from Central without a custom repository. Client applications do not need Core or Engine as runtime dependencies. **Core 1.2.0 requires Java 21+; SDK 1.0.0 supports Java 7+.** Their release versions are independent.
 
 Login fields, command envelopes and room messages belong to the application's protocol. The SDK does not automatically log in a player or choose gameplay commands. See the [SDK README](https://github.com/congcoi123/tenio-java-client-sdk#readme) for setup and listener examples, [example 14](https://github.com/congcoi123/tenio-examples#example-14-standalone-java-client-sdk) for an end-to-end walkthrough, and [TenIO Draw](https://github.com/tengames/tenio-draw) for a complete collaborative drawing application using the SDK on desktop.
 
@@ -211,7 +249,7 @@ Login fields, command envelopes and room messages belong to the application's pr
 | --- | --- |
 | [tenio](https://github.com/congcoi123/tenio) | Project overview, showcases, and documentation. |
 | [tenio-common](https://github.com/congcoi123/tenio-common) | Shared framework utilities. |
-| [tenio-core](https://github.com/congcoi123/tenio-core) | Networking, sessions, rooms, events, configuration, scheduling, and operations. |
+| [tenio-core](https://github.com/congcoi123/tenio-core) | Networking, sessions, rooms, events, configuration, scheduling, operations, and framework integrations. |
 | [tenio-engine](https://github.com/congcoi123/tenio-engine) | Game-related handlers and engine utilities. |
 | [tenio-examples](https://github.com/congcoi123/tenio-examples) | Runnable servers, configurations and feature demonstrations. |
 | [tenio-java-client-sdk](https://github.com/congcoi123/tenio-java-client-sdk) | Official standalone Java 7+ SDK and console/Swing tools. |

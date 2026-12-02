@@ -123,3 +123,9 @@
 - Added a JDK WebSocket client to example 7 without an external WebSocket client dependency.
 - Improved WebSocket room handling, movement validation and local configuration defaults.
 - Updated documentation for framework services, default policies and WS/WSS setup.
+
+## 1.2.0 2026-12-02 Feature release
+- Added Example 15, a leaderboard that shares a transactional service between Spring MVC endpoints and TenIO TCP commands and stores scores in H2 through Spring Data JPA.
+- Demonstrated the starter's composed annotations and added IntelliJ and command-line run instructions.
+- Added Example 16 for a Micronaut-managed TenIO server, constructor-injected command and SDK client.
+- Added Example 17 for Quarkus CDI and Example 18 for the Vert.x event bus.

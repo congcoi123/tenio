@@ -5,10 +5,12 @@
 This starter shares one in-memory board among local demo guests. The TenIO server owns edits and publishes
 revisioned snapshots. Desktop and web run the same LibGDX client with platform-specific networking.
 
+**Server mode:** @SERVER_RUNTIME@. @SERVER_OWNERSHIP@
+
 | Maven module | Responsibility |
 | --- | --- |
 | `shared` | Protocol fields, command codes and board dimensions |
-| `server` | TenIO Core bootstrap, connection events, command routing and authoritative board |
+| `server` | Server launcher, connection events, command routing and authoritative board |
 | `client-core` | LibGDX board, input, state display and transport contract |
 | `client-desktop` | LWJGL3 launcher and official TenIO Java Client SDK using TCP/Zero |
 | `client-web` | TeaVM launcher and browser WebSocket transport using MessagePack |
@@ -20,7 +22,7 @@ From that directory, build the Maven modules and start the server:
 
 ```sh
 mvn clean install
-mvn -pl server exec:java
+@SERVER_RUN_COMMAND@
 ```
 
 Open two more terminals in the project root:
@@ -45,20 +47,23 @@ Import the root `pom.xml` as a Maven project. Use the project root as the workin
 
 | Run configuration | Main class | Use classpath of module |
 | --- | --- | --- |
-| Server | `@PACKAGE@.server.ServerLauncher` | `@SLUG@-server` |
+@SERVER_IDE_ROW@
 | Desktop | `@PACKAGE@.desktop.DesktopLauncher` | `@SLUG@-client-desktop` |
+
+@SERVER_IDE_NOTE@
 
 Enable **Allow multiple instances** on the desktop configuration to test multiple guests. Keep one server instance
 per port. To build for the browser, run the Maven command above. `WebLauncher` is an entry point for compiled
 JavaScript and must run in the browser. After client code changes, run `mvn install` and rebuild the browser bundle.
 
-The Maven build uses TenIO Core 1.1.0, Java SDK 1.0.0 and LibGDX 1.14.2. If the TenIO artifacts cannot be resolved,
-install the matching releases from [Core](https://github.com/congcoi123/tenio-core) and
-[SDK](https://github.com/congcoi123/tenio-java-client-sdk) locally. The SDK has its own `sdk/pom.xml`.
+The Maven build uses TenIO Core 1.2.0, Java SDK 1.0.0 and LibGDX 1.14.2. If the TenIO artifacts cannot be resolved,
+check their publication status or install the matching release sources in your local Maven repository. The server
+integration projects live under `integrations/` in [TenIO Core](https://github.com/congcoi123/tenio-core). The
+[TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) has its own `sdk/pom.xml`.
 
 ## Build further
 
-See [Commands and events](docs/COMMANDS-AND-EVENTS.md) for the bootstrap, routing policy and manual SDK listeners.
+See [Commands and events](docs/COMMANDS-AND-EVENTS.md) for component registration, routing policy and manual SDK listeners.
 Read [AGENTS.md](AGENTS.md) and the included **@SKILL@** skill. Start by implementing one additional interaction and
 trying it in both clients. Maven `validate` runs Checkstyle.
 

@@ -24,6 +24,7 @@ const recipes = {
 const form = document.querySelector('#project-form');
 const projectName = document.querySelector('#project-name');
 const packageName = document.querySelector('#package-name');
+const serverRuntime = document.querySelector('#server-runtime');
 const board = document.querySelector('#demo-board');
 const status = document.querySelector('#status');
 const download = document.querySelector('#download');
@@ -45,6 +46,7 @@ function slugify(name) {
 function updateOutput() {
     document.querySelector('#output-name').textContent = projectName.value.trim() || 'Untitled project';
     document.querySelector('#output-file').textContent = (slugify(projectName.value) || 'project') + '.zip';
+    document.querySelector('#output-runtime').textContent = serverRuntime.selectedOptions[0].textContent;
     status.textContent = '';
     projectName.setCustomValidity('');
     packageName.setCustomValidity('');
@@ -122,6 +124,7 @@ for (const input of form.querySelectorAll('input[type="radio"]')) {
 document.querySelector('#reset').addEventListener('click', reset);
 projectName.addEventListener('input', updateOutput);
 packageName.addEventListener('input', updateOutput);
+serverRuntime.addEventListener('change', updateOutput);
 reset();
 updateOutput();
 
@@ -140,15 +143,22 @@ function loadManifest() {
     return manifestPromise;
 }
 
-function materialize(manifest, selected, title, javaPackage) {
+function materialize(manifest, selected, runtimeKey, title, javaPackage) {
+    const runtime = manifest.runtimes[runtimeKey];
     const recipe = recipes[selected];
     const slug = slugify(title);
     const values = {
         TITLE: title, SLUG: slug, PACKAGE: javaPackage, PACKAGE_PATH: javaPackage.replaceAll('.', '/'),
-        MODE: selected, ACTION: recipe.action, DESCRIPTION: recipe.description, SKILL: recipe.skill
+        MODE: selected, ACTION: recipe.action, DESCRIPTION: recipe.description, SKILL: recipe.skill,
+        ...runtime.tokens
     };
-    const fill = text => text.replace(/@([A-Z_]+)@/g, (token, key) => values[key] ?? token);
-    const project = Object.fromEntries(Object.entries(manifest.project).map(([path, content]) =>
+    const fill = text => text.replace(/@([A-Z_]+)@/g, (token, key) => {
+        if (key in runtime.tokens) {
+            return runtime.tokens[key].replace(/@([A-Z_]+)@/g, (nested, field) => values[field] ?? nested);
+        }
+        return values[key] ?? token;
+    });
+    const project = Object.fromEntries(Object.entries({ ...manifest.project, ...runtime.files }).map(([path, content]) =>
         [fill(path), path.endsWith('/msgpack.min.js') ? content : fill(content)]));
     for (const [path, content] of Object.entries(manifest.skills[recipe.skill])) {
         project['.agents/skills/' + recipe.skill + '/' + path] = content;
@@ -167,7 +177,7 @@ function materialize(manifest, selected, title, javaPackage) {
         + 'These are plain Markdown files. Open the linked references or attach them when the model cannot read your filesystem.\n\n'
         + '## Copy this request\n\n'
         + '> Read AGENTS.md and SKILL.md. Inspect the source and run the starter. '
-        + recipe.next + ' Preserve desktop Zero and web WebSocket/MessagePack. '
+        + recipe.next + ' Keep the selected ' + runtime.tokens.SERVER_RUNTIME + ' server mode. Preserve desktop Zero and web WebSocket/MessagePack. '
         + 'Run Maven validation and verify the change with both clients.\n';
     return Object.fromEntries(Object.entries(project).map(([path, content]) => [slug + '/' + path, content]));
 }
@@ -190,9 +200,10 @@ form.addEventListener('submit', async event => {
     download.disabled = true;
     status.textContent = 'Preparing your starter…';
     const selected = mode;
+    const runtimeKey = serverRuntime.value;
     try {
         const manifest = await loadManifest();
-        const blob = createZip(materialize(manifest, selected, title, javaPackage));
+        const blob = createZip(materialize(manifest, selected, runtimeKey, title, javaPackage));
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
         link.download = slugify(title) + '.zip';

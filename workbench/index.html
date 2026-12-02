@@ -38,8 +38,16 @@
 <label class="skill" data-mode="lab"><input type="radio" name="skill" value="lab"><span class="symbol amber" aria-hidden="true">≋</span><strong>Development</strong><span class="card-name">Connection Lab</span><span>Toggle shared signals and watch revisions update across desktop and web.</span></label>
 </fieldset>
 <div class="configure">
-<div class="fields"><label for="project-name">Project name</label><input id="project-name" name="name" required maxlength="48" value="Grid Studio"><label for="package-name">Java package</label><input id="package-name" name="package" required value="dev.tenio.studio" maxlength="100" spellcheck="false"></div>
-<div class="output"><p class="eyebrow">YOUR STARTER</p><h3 id="output-name">Grid Studio</h3><p id="output-file">grid-studio.zip</p><div class="platforms"><span>Desktop · Zero</span><span>Web · MessagePack</span></div><button type="submit" class="button primary" id="download">Download project <span aria-hidden="true">↓</span></button><p class="status" id="status" role="status" aria-live="polite"></p></div>
+<div class="fields"><label for="project-name">Project name</label><input id="project-name" name="name" required maxlength="48" value="Grid Studio"><label for="package-name">Java package</label><input id="package-name" name="package" required value="dev.tenio.studio" maxlength="100" spellcheck="false">
+<label for="server-runtime">Server mode</label>
+<select id="server-runtime" name="runtime">
+<option value="standalone">Standalone TenIO</option>
+<option value="spring-boot">Spring Boot</option>
+<option value="micronaut">Micronaut</option>
+<option value="quarkus">Quarkus</option>
+<option value="vertx">Vert.x</option>
+</select></div>
+<div class="output"><p class="eyebrow">YOUR STARTER</p><h3 id="output-name">Grid Studio</h3><p id="output-file">grid-studio.zip</p><div class="platforms"><span id="output-runtime">Standalone TenIO</span><span>Desktop · Zero</span><span>Web · MessagePack</span></div><button type="submit" class="button primary" id="download">Download project <span aria-hidden="true">↓</span></button><p class="status" id="status" role="status" aria-live="polite"></p></div>
 </div>
 </form>
 </section>
@@ -49,15 +57,15 @@
 </div>
 <div class="showcase-grid">
 <a class="showcase-card game-card" href="https://game-box-online.com">
-<div class="showcase-media gamebox"><img src="assets/showcases/game-box-gameplay.webp" alt="Game Box soccer match with other mini-games in the background" width="864" height="400" loading="lazy"></div>
+<div class="showcase-media gamebox"><img src="assets/showcases/game-box-gameplay.jpg" alt="" width="864" height="400" loading="lazy"></div>
 <div class="showcase-copy"><h3>Game Box Online <span aria-hidden="true">↗</span></h3><p>Challenge a friend in a collection of multiplayer mini-games.</p></div>
 </a>
 <a class="showcase-card game-card" href="https://www.youtube.com/watch?v=BBv5IQFHLjc">
-<div class="showcase-media gold"><img src="assets/showcases/gold-miner-online-logo.png" alt="" loading="lazy"></div>
+<div class="showcase-media gamebox"><img src="assets/showcases/gold-miner-gameplay.jpg" alt="" width="864" height="400" loading="lazy"></div>
 <div class="showcase-copy"><h3>Gold Miner Online <span aria-hidden="true">↗</span></h3><p>Watch the multiplayer gold-mining game in action.</p></div>
 </a>
 <a class="showcase-card game-card" href="https://www.youtube.com/watch?v=nojkJMAfG6Y">
-<div class="showcase-media brick"><img src="assets/showcases/retro-brick-online-logo.png" alt="" loading="lazy"></div>
+<div class="showcase-media gamebox"><img src="assets/showcases/retro-brick-gameplay.jpg" alt="" width="864" height="400" loading="lazy"></div>
 <div class="showcase-copy"><h3>Brick Game Online <span aria-hidden="true">↗</span></h3><p>See a classic brick game with online multiplayer.</p></div>
 </a>
 <article class="showcase-card draw-card">

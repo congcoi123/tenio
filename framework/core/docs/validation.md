@@ -1,6 +1,6 @@
 # Framework service validation
 
-Java 21; existing Maven dependencies and artifact version are unchanged. Changes are intended for the next release, under Unreleased.
+The framework service validation targets Java 21. Release changes are recorded in the [changelog](../CHANGELOG.md).
 
 ## Full build
 

@@ -1,0 +1,67 @@
+{
+    "standalone": {
+        "SERVER_RUNTIME": "Standalone",
+        "SERVER_OWNERSHIP": "TenIO starts the server and scans its own components.",
+        "SERVER_ARTIFACT": "tenio-core",
+        "SERVER_MANAGED_DEPENDENCIES": "",
+        "SERVER_PLUGIN": "            <plugin>\n                <groupId>org.codehaus.mojo</groupId>\n                <artifactId>exec-maven-plugin</artifactId>\n                <version>3.5.0</version>\n                <configuration>\n                    <mainClass>@PACKAGE@.server.ServerLauncher</mainClass>\n                </configuration>\n            </plugin>",
+        "SERVER_RUN_COMMAND": "mvn -pl server exec:java",
+        "SERVER_IDE_ROW": "| Server | `@PACKAGE@.server.ServerLauncher` | `@SLUG@-server` |",
+        "SERVER_IDE_NOTE": "Pass a different XML path as the first program argument to override `config/server.xml`.",
+        "TENIO_ANNOTATION_PACKAGE": "com.tenio.core.bootstrap.annotation",
+        "HOST_IMPORT": "",
+        "HOST_ANNOTATION": ""
+    },
+    "spring-boot": {
+        "SERVER_RUNTIME": "Spring Boot",
+        "SERVER_OWNERSHIP": "Spring Boot manages the TenIO lifecycle and discovers the server components through the starter annotations.",
+        "SERVER_ARTIFACT": "tenio-spring-boot-starter",
+        "SERVER_MANAGED_DEPENDENCIES": "",
+        "SERVER_PLUGIN": "            <plugin>\n                <groupId>org.codehaus.mojo</groupId>\n                <artifactId>exec-maven-plugin</artifactId>\n                <version>3.5.0</version>\n                <configuration>\n                    <mainClass>@PACKAGE@.server.ServerLauncher</mainClass>\n                </configuration>\n            </plugin>",
+        "SERVER_RUN_COMMAND": "mvn -pl server exec:java",
+        "SERVER_IDE_ROW": "| Server | `@PACKAGE@.server.ServerLauncher` | `@SLUG@-server` |",
+        "SERVER_IDE_NOTE": "Pass `--tenio.config=path/to/server.xml` as a program argument to override the default XML path.",
+        "TENIO_ANNOTATION_PACKAGE": "com.tenio.spring.boot.annotation",
+        "HOST_IMPORT": "",
+        "HOST_ANNOTATION": ""
+    },
+    "micronaut": {
+        "SERVER_RUNTIME": "Micronaut",
+        "SERVER_OWNERSHIP": "Micronaut manages the TenIO lifecycle and provides its singleton server components.",
+        "SERVER_ARTIFACT": "tenio-micronaut",
+        "SERVER_MANAGED_DEPENDENCIES": "",
+        "SERVER_PLUGIN": "            <plugin>\n                <groupId>org.apache.maven.plugins</groupId>\n                <artifactId>maven-compiler-plugin</artifactId>\n                <configuration>\n                    <annotationProcessorPaths>\n                        <path>\n                            <groupId>io.micronaut</groupId>\n                            <artifactId>micronaut-inject-java</artifactId>\n                            <version>4.9.4</version>\n                        </path>\n                    </annotationProcessorPaths>\n                </configuration>\n            </plugin>\n            <plugin>\n                <groupId>org.codehaus.mojo</groupId>\n                <artifactId>exec-maven-plugin</artifactId>\n                <version>3.5.0</version>\n                <configuration>\n                    <mainClass>@PACKAGE@.server.ServerLauncher</mainClass>\n                </configuration>\n            </plugin>",
+        "SERVER_RUN_COMMAND": "mvn -pl server exec:java",
+        "SERVER_IDE_ROW": "| Server | `@PACKAGE@.server.ServerLauncher` | `@SLUG@-server` |",
+        "SERVER_IDE_NOTE": "Pass a different XML path as the first program argument to override `config/server.xml`.",
+        "TENIO_ANNOTATION_PACKAGE": "com.tenio.core.bootstrap.annotation",
+        "HOST_IMPORT": "import jakarta.inject.Singleton;\n",
+        "HOST_ANNOTATION": "@Singleton\n"
+    },
+    "quarkus": {
+        "SERVER_RUNTIME": "Quarkus",
+        "SERVER_OWNERSHIP": "Quarkus manages the TenIO lifecycle and supplies CDI beans through `TenioComponents`.",
+        "SERVER_ARTIFACT": "tenio-quarkus",
+        "SERVER_MANAGED_DEPENDENCIES": "    <dependencyManagement>\n        <dependencies>\n            <dependency>\n                <groupId>io.netty</groupId>\n                <artifactId>netty-bom</artifactId>\n                <version>4.2.13.Final</version>\n                <type>pom</type>\n                <scope>import</scope>\n            </dependency>\n            <dependency>\n                <groupId>io.quarkus.platform</groupId>\n                <artifactId>quarkus-bom</artifactId>\n                <version>3.33.5</version>\n                <type>pom</type>\n                <scope>import</scope>\n            </dependency>\n        </dependencies>\n    </dependencyManagement>",
+        "SERVER_PLUGIN": "            <plugin>\n                <groupId>io.quarkus</groupId>\n                <artifactId>quarkus-maven-plugin</artifactId>\n                <version>3.33.5</version>\n                <extensions>true</extensions>\n                <executions>\n                    <execution>\n                        <goals>\n                            <goal>build</goal>\n                        </goals>\n                    </execution>\n                </executions>\n            </plugin>",
+        "SERVER_RUN_COMMAND": "java -jar server/target/quarkus-app/quarkus-run.jar",
+        "SERVER_IDE_ROW": "| Server | Quarkus JVM JAR | — |",
+        "SERVER_IDE_NOTE": "Create a **JAR Application** run configuration for `server/target/quarkus-app/quarkus-run.jar` after building. Set the working directory to the project root. Override the XML path with `-Dtenio.config=path/to/server.xml` in VM options.",
+        "TENIO_ANNOTATION_PACKAGE": "com.tenio.core.bootstrap.annotation",
+        "HOST_IMPORT": "import jakarta.inject.Singleton;\n",
+        "HOST_ANNOTATION": "@Singleton\n"
+    },
+    "vertx": {
+        "SERVER_RUNTIME": "Vert.x",
+        "SERVER_OWNERSHIP": "Vert.x manages TenIO as a verticle and receives the server components from the launcher.",
+        "SERVER_ARTIFACT": "tenio-vertx",
+        "SERVER_MANAGED_DEPENDENCIES": "",
+        "SERVER_PLUGIN": "            <plugin>\n                <groupId>org.codehaus.mojo</groupId>\n                <artifactId>exec-maven-plugin</artifactId>\n                <version>3.5.0</version>\n                <configuration>\n                    <mainClass>@PACKAGE@.server.ServerLauncher</mainClass>\n                </configuration>\n            </plugin>",
+        "SERVER_RUN_COMMAND": "mvn -pl server exec:java",
+        "SERVER_IDE_ROW": "| Server | `@PACKAGE@.server.ServerLauncher` | `@SLUG@-server` |",
+        "SERVER_IDE_NOTE": "Pass a different XML path as the first program argument to override `config/server.xml`.",
+        "TENIO_ANNOTATION_PACKAGE": "com.tenio.core.bootstrap.annotation",
+        "HOST_IMPORT": "",
+        "HOST_ANNOTATION": ""
+    }
+}
