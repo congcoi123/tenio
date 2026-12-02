@@ -41,7 +41,7 @@
     <properties>
         <io.github.congcoi123.tenio.common>1.0.0</io.github.congcoi123.tenio.common>
 
-        <google.guava.version>33.5.0-jre</google.guava.version>
+        <google.guava.version>33.7.2-jre</google.guava.version>
         <jsr305.version>3.0.2</jsr305.version>
         <logging.log4j.version>2.25.3</logging.log4j.version>
 
