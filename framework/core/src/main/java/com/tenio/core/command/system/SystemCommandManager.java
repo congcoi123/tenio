@@ -28,6 +28,7 @@ import java.util.function.Consumer;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.tenio.common.logger.SystemLogger;
 import com.tenio.core.bootstrap.annotation.SystemCommand;
+import com.tenio.core.bootstrap.injector.ComponentAnnotations;
 import com.tenio.core.exception.AddedDuplicatedCommandException;
 import com.tenio.core.utility.CommandUtility;
 import java.util.Arrays;
@@ -51,6 +52,7 @@ public final class SystemCommandManager extends SystemLogger {
 
   private final Map<String, AbstractSystemCommandHandler> commands = new HashMap<>();
   private final Map<String, SystemCommand> annotations = new HashMap<>();
+  private final ComponentAnnotations componentAnnotations;
   private final ExecutorService executors;
   private final AtomicBoolean stopping;
 
@@ -58,6 +60,16 @@ public final class SystemCommandManager extends SystemLogger {
    * Constructor.
    */
   public SystemCommandManager() {
+    this(ComponentAnnotations.REFLECTION);
+  }
+
+  /**
+   * Creates a manager using the host's component annotation resolver.
+   *
+   * @param componentAnnotations resolver for command metadata
+   */
+  public SystemCommandManager(ComponentAnnotations componentAnnotations) {
+    this.componentAnnotations = componentAnnotations;
     var threadFactoryWorker = new ThreadFactoryBuilder().setDaemon(true).setNameFormat("system-command-worker-%d").build();
     executors = Executors.newCachedThreadPool(threadFactoryWorker);
     stopping = new AtomicBoolean(false);
@@ -78,7 +90,8 @@ public final class SystemCommandManager extends SystemLogger {
     }
 
     // gets command data
-    var annotation = command.getClass().getAnnotation(SystemCommand.class);
+    var annotation = componentAnnotations.find(command.getClass(), SystemCommand.class);
+    command.setCommandAnnotation(annotation);
     annotations.put(label, annotation);
     commands.put(label, command);
   }

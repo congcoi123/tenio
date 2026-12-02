@@ -97,6 +97,15 @@ import java.util.List;
 public abstract class AbstractSystemCommandHandler extends AbstractHandler {
 
   private SystemCommandManager systemCommandManager;
+  private SystemCommand commandAnnotation;
+
+  void setCommandAnnotation(SystemCommand commandAnnotation) {
+    this.commandAnnotation = commandAnnotation;
+  }
+
+  private SystemCommand commandAnnotation() {
+    return commandAnnotation == null ? getClass().getAnnotation(SystemCommand.class) : commandAnnotation;
+  }
 
   /**
    * Retrieves the command label.
@@ -107,7 +116,7 @@ public abstract class AbstractSystemCommandHandler extends AbstractHandler {
    * @throws IllegalStateException if the class is not properly annotated
    */
   public String getLabel() {
-    return getClass().getAnnotation(SystemCommand.class).label();
+    return commandAnnotation().label();
   }
 
   /**
@@ -119,7 +128,7 @@ public abstract class AbstractSystemCommandHandler extends AbstractHandler {
    * @throws IllegalStateException if the class is not properly annotated
    */
   public String[] getUsage() {
-    return getClass().getAnnotation(SystemCommand.class).usage();
+    return commandAnnotation().usage();
   }
 
   /**
@@ -131,7 +140,7 @@ public abstract class AbstractSystemCommandHandler extends AbstractHandler {
    * @throws IllegalStateException if the class is not properly annotated
    */
   public String getDescription() {
-    return getClass().getAnnotation(SystemCommand.class).description();
+    return commandAnnotation().description();
   }
 
   /**
@@ -145,7 +154,7 @@ public abstract class AbstractSystemCommandHandler extends AbstractHandler {
    * @throws IllegalStateException if the class is not properly annotated
    */
   public boolean isRunningBackground() {
-    return getClass().getAnnotation(SystemCommand.class).isBackgroundRunning();
+    return commandAnnotation().isBackgroundRunning();
   }
 
   /**

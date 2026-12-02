@@ -27,7 +27,9 @@ package com.tenio.core.bootstrap.injector;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.InvocationTargetException;
-import java.util.*;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
  * Immutable startup policy shared by discovery, factories, mappings and field injection.
@@ -36,98 +38,119 @@ import java.util.*;
  */
 public final class ProfileSelection {
 
-  private static final String BOOTSTRAP_ANNOTATION = "com.tenio.core.bootstrap.annotation";
-  private static final String PROFILE_TAG = "profile";
+    private static final String BOOTSTRAP_ANNOTATION = "com.tenio.core.bootstrap.annotation";
+    private static final String PROFILE_TAG = "profile";
 
-  /** Immutable normalized, case-sensitive active names. */
-  private final Set<String> active;
+    /**
+     * Immutable normalized, case-sensitive active names.
+     */
+    private final Set<String> active;
+    private final ComponentAnnotations annotations;
 
-  /**
-   * Creates a detached selection; null/empty supports legacy unrestricted programmatic scans.
-   *
-   * @param profiles active names, including optional CSV entries
-   */
-  public ProfileSelection(Set<String> profiles) {
-    active = Collections.unmodifiableSet(normalize(profiles == null ? null : profiles.toArray(String[]::new)));
-  }
-
-  /**
-   * Parses the mandatory XML property, trimming tokens and collapsing duplicates.
-   *
-   * @param value comma-separated XML text
-   * @return immutable names in declaration order
-   * @throws IllegalArgumentException for missing, blank or comma-only text
-   */
-  public static Set<String> parseRequired(String value) {
-    Set<String> names = normalize(new String[] {value});
-    if (names.isEmpty()) {
-      throw new IllegalArgumentException("Mandatory server property 'profile' must contain at least one profile name");
+    /**
+     * Creates a detached selection; null/empty supports legacy unrestricted programmatic scans.
+     *
+     * @param profiles active names, including optional CSV entries
+     */
+    public ProfileSelection(Set<String> profiles) {
+        this(profiles, ComponentAnnotations.REFLECTION);
     }
-    return Collections.unmodifiableSet(names);
-  }
 
-  /**
-   * Exposes selected names without allowing mutation.
-   *
-   * @return immutable active names
-   */
-  public Set<String> activeProfiles() {
-    return active;
-  }
-
-  /**
-   * Evaluates OR alternatives; an empty/blank restriction participates everywhere.
-   *
-   * @param restrictions annotation values, optionally containing CSV entries
-   * @return true for unrestricted or intersecting alternatives
-   */
-  public boolean matches(String... restrictions) {
-    Set<String> names = normalize(restrictions);
-    return names.isEmpty() || names.stream().anyMatch(active::contains);
-  }
-
-  /**
-   * Combines all TenIO annotation restrictions on one element with AND. Class selection and member
-   * selection are independent and must both succeed before a side effect occurs.
-   *
-   * @param element concrete class, factory/mapping method or injected field
-   * @return whether this annotated element participates
-   */
-  public boolean matches(AnnotatedElement element) {
-    for (Annotation annotation : element.getAnnotations()) {
-      if (!annotation
-          .annotationType()
-          .getPackageName()
-          .equals(BOOTSTRAP_ANNOTATION)) {
-        continue;
-      }
-      try {
-        if (!matches((String[]) annotation.annotationType().getMethod(PROFILE_TAG).invoke(annotation))) {
-          return false;
-        }
-      } catch (NoSuchMethodException
-          | IllegalAccessException
-          | InvocationTargetException exception) {
-        throw new IllegalStateException("Cannot inspect bootstrap annotation profile", exception);
-      }
+    ProfileSelection(Set<String> profiles, ComponentAnnotations annotations) {
+        this.annotations = annotations;
+        active = Collections.unmodifiableSet(normalize(profiles == null ? null : profiles.toArray(String[]::new)));
     }
-    return true;
-  }
 
-  private static Set<String> normalize(String[] values) {
-    Set<String> result = new LinkedHashSet<>();
-    if (values != null) {
-      for (String value : values) {
-        if (value == null) {
-          continue;
+    /**
+     * Parses the mandatory XML property, trimming tokens and collapsing duplicates.
+     *
+     * @param value comma-separated XML text
+     * @return immutable names in declaration order
+     * @throws IllegalArgumentException for missing, blank or comma-only text
+     */
+    public static Set<String> parseRequired(String value) {
+        Set<String> names = normalize(new String[]{value});
+        if (names.isEmpty()) {
+            throw new IllegalArgumentException("Mandatory server property 'profile' must contain at least one profile name");
         }
-        for (String token : value.split(",")) {
-          if (!token.isBlank()) {
-            result.add(token.trim());
-          }
-        }
-      }
+        return Collections.unmodifiableSet(names);
     }
-    return result;
-  }
+
+    private static Set<String> normalize(String[] values) {
+        Set<String> result = new LinkedHashSet<>();
+        if (values != null) {
+            for (String value : values) {
+                if (value == null) {
+                    continue;
+                }
+                for (String token : value.split(",")) {
+                    if (!token.isBlank()) {
+                        result.add(token.trim());
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Exposes selected names without allowing mutation.
+     *
+     * @return immutable active names
+     */
+    public Set<String> activeProfiles() {
+        return active;
+    }
+
+    /**
+     * Evaluates OR alternatives; an empty/blank restriction participates everywhere.
+     *
+     * @param restrictions annotation values, optionally containing CSV entries
+     * @return true for unrestricted or intersecting alternatives
+     */
+    public boolean matches(String... restrictions) {
+        Set<String> names = normalize(restrictions);
+        return names.isEmpty() || names.stream().anyMatch(active::contains);
+    }
+
+    /**
+     * Combines all TenIO annotation restrictions on one element with AND. Class selection and member
+     * selection are independent and must both succeed before a side effect occurs.
+     *
+     * @param element concrete class, factory/mapping method or injected field
+     * @return whether this annotated element participates
+     */
+    public boolean matches(AnnotatedElement element) {
+        for (Annotation annotation : element.getAnnotations()) {
+            if (!annotation
+                    .annotationType()
+                    .getPackageName()
+                    .equals(BOOTSTRAP_ANNOTATION)) {
+                continue;
+            }
+            if (!matchesProfile(annotation)) {
+                return false;
+            }
+        }
+        if (annotations != ComponentAnnotations.REFLECTION && element instanceof Class<?> type) {
+            for (var candidate : ComponentAnnotations.TYPES) {
+                if (type.isAnnotationPresent(candidate)) {
+                    continue;
+                }
+                var annotation = annotations.find(type, candidate);
+                if (annotation != null && !matchesProfile(annotation)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private boolean matchesProfile(Annotation annotation) {
+        try {
+            return matches((String[]) annotation.annotationType().getMethod(PROFILE_TAG).invoke(annotation));
+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException exception) {
+            throw new IllegalStateException("Cannot inspect bootstrap annotation profile", exception);
+        }
+    }
 }

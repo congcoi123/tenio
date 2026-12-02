@@ -28,6 +28,7 @@ import com.tenio.common.data.DataCollection;
 import com.tenio.common.data.DataUtility;
 import com.tenio.common.logger.SystemLogger;
 import com.tenio.core.bootstrap.annotation.ClientCommand;
+import com.tenio.core.bootstrap.injector.ComponentAnnotations;
 import com.tenio.core.entity.Player;
 import com.tenio.core.exception.AddedDuplicatedClientCommandException;
 
@@ -67,11 +68,26 @@ public final class ClientCommandManager extends SystemLogger {
 
     private final Map<Short, AbstractClientCommandHandler<Player, DataCollection>> commands = new HashMap<>();
     private final Map<Short, CommandMetadata> metadata = new HashMap<>();
+    private final ComponentAnnotations annotations;
     private volatile CommandLimits limits;
 
     private volatile CommandDispatcher dispatcher;
     private volatile CommandTiming timing;
     private volatile boolean executionFeatures;
+
+    /** Creates a manager that reads TenIO annotations through Java reflection. */
+    public ClientCommandManager() {
+        this(ComponentAnnotations.REFLECTION);
+    }
+
+    /**
+     * Creates a manager using the host's component annotation resolver.
+     *
+     * @param annotations resolver for command metadata
+     */
+    public ClientCommandManager(ComponentAnnotations annotations) {
+        this.annotations = annotations;
+    }
 
     /**
      * Registers a command handler.
@@ -86,7 +102,7 @@ public final class ClientCommandManager extends SystemLogger {
         }
 
         // gets command data
-        var binding = command.getClass().getAnnotation(ClientCommand.class);
+        var binding = annotations.find(command.getClass(), ClientCommand.class);
         if (binding != null) {
             if (binding.mailboxCapacity() <= 0) {
                 throw new IllegalArgumentException("Command mailbox capacity must be positive");
@@ -138,7 +154,7 @@ public final class ClientCommandManager extends SystemLogger {
         var display = metadata.get(code);
         if (display == null || display.handlerClass() != handler.getClass()) {
             // The live handler map can be updated directly by application code.
-            display = commandMetadata(handler, handler.getClass().getAnnotation(ClientCommand.class));
+            display = commandMetadata(handler, annotations.find(handler.getClass(), ClientCommand.class));
         }
         String label = code + " | " + display.name();
         return includeDescription && !display.description().isEmpty()
@@ -280,7 +296,7 @@ public final class ClientCommandManager extends SystemLogger {
             Player player,
             DataCollection message) {
         var active = dispatcher;
-        var binding = active == null ? null : handler.getClass().getAnnotation(ClientCommand.class);
+        var binding = active == null ? null : annotations.find(handler.getClass(), ClientCommand.class);
         if (active == null || binding == null || binding.execution() == ExecutionMode.INLINE) {
             execute(handler, player, message);
             return;
