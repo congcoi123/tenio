@@ -30,15 +30,15 @@
   <a href="#installation">Installation</a> ·
   <a href="https://github.com/congcoi123/tenio">TenIO</a> ·
   <a href="https://github.com/congcoi123/tenio-core#readme">Core guide</a> ·
+  <a href="#framework-integrations">Framework integrations</a> ·
   <a href="#java-client-sdk">Java Client SDK</a> ·
   <a href="https://github.com/congcoi123/tenio-examples#readme">Examples</a> ·
   <a href="https://javadoc.io/doc/io.github.congcoi123/tenio-core">API reference</a>
 </p>
 
-[`TenIO`](https://github.com/congcoi123/tenio) is an open-source project to create multiplayer online games that includes a java NIO (Non-blocking I/O) 
-based server specifically designed for multiplayer games, which supports UDP, TCP, Websocket, HTTP transports, and available simple client projects for quick development.
+TenIO Core is an open-source Java networking runtime for real-time multiplayer games, with integrations for Spring Boot, Micronaut, Quarkus, and Vert.x.
 
-This module provides all the main features for the framework to operate. It contains an NIO mechanism, server configuration solution, events handling, and other necessary functions that you may find helpful.
+Run it as a standalone game server or embed it in an existing Java application. TenIO provides TCP, UDP, WebSocket, and HTTP transports, plus sessions, rooms, command routing, and scheduling.
 
 ## Framework features
 
@@ -400,6 +400,40 @@ Application-defined profiles can be combined with these names. Annotation profil
 of their listed names. An empty XML profile value selects unrestricted components. The XML profile
 property must be present. Restart TenIO after changing it.
 
+### TenIO profiles and host-managed beans
+
+TenIO filters components before registering them. A component whose TenIO profile is inactive does
+not receive TenIO events or commands, run TenIO scheduled methods, or participate in TenIO dependency
+injection. For standalone components that TenIO owns, filtering also happens before construction.
+
+In an embedded application, the host may already have created a component before TenIO applies its
+profiles. Host-managed code can still inject and call that bean. Use a host condition when a feature
+must also prevent bean creation or initialization side effects.
+
+| Host | How to control bean creation |
+| --- | --- |
+| Spring Boot | Add Spring's `@Profile` alongside the TenIO registration annotation. |
+| Micronaut | Add a Micronaut `@Requires` condition to the singleton. |
+| Quarkus | Apply your CDI availability rules and supply only the selected instances through the `TenioComponents` producer. |
+| Vert.x | Select the components in application code before constructing them and passing them to `TenioVerticle`. |
+
+For a Spring-managed metrics handler, use both annotations if enabling the feature should control
+both bean creation and TenIO registration.
+
+```java
+import com.tenio.spring.boot.annotation.EventHandler;
+import org.springframework.context.annotation.Profile;
+
+@Profile("metrics")
+@EventHandler(profile = "metrics")
+public final class MetricsHandler {
+    // Implement the TenIO event interfaces this handler consumes.
+}
+```
+
+Activate `metrics` in Spring and in the TenIO XML when using both annotations. The two profile
+settings are independent.
+
 ### Metrics events
 
 Built-in metrics jobs wait 60 seconds before the first run and use a 60-second interval.
@@ -552,7 +586,7 @@ Example 7 includes a JDK WebSocket test client for login, fragmented movement, p
 
 ## Java Client SDK
 
-Use the official [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) to connect Java applications to TenIO servers. SDK **1.0.0** supports Java **7+**, manually registered event listeners, TCP/TLS, WebSocket, UDP and Zero/MessagePack payloads. It integrates with console applications, Swing, LibGDX and other Java frameworks. Server-side Core **1.1.0** still requires Java **21+**.
+Use the official [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) to connect Java applications to TenIO servers. SDK **1.0.0** supports Java **7+**, manually registered event listeners, TCP/TLS, WebSocket, UDP and Zero/MessagePack payloads. It integrates with console applications, Swing, LibGDX and other Java frameworks. Server-side Core **1.2.0** still requires Java **21+**.
 
 Add the SDK dependency to your **client application's** `pom.xml`:
 
@@ -567,6 +601,50 @@ Add the SDK dependency to your **client application's** `pom.xml`:
 Maven downloads it from [Maven Central](https://central.sonatype.com/artifact/io.github.congcoi123/tenio-client/1.0.0); no custom repository or local SDK build is required. The client does not need Core or Engine as runtime dependencies.
 
 See the [SDK README](https://github.com/congcoi123/tenio-java-client-sdk#readme) for connection setup, listener registration and event pumping. [Example 14](https://github.com/congcoi123/tenio-examples#example-14-standalone-java-client-sdk) demonstrates server/client integration.
+
+## Framework integrations
+
+Run TenIO inside the application framework you already use. The adapters connect the host's startup and shutdown lifecycle to TenIO. The versions below are the combinations verified on the JVM with the dedicated examples. Each adapter uses the matching TenIO Core version.
+
+### Spring Boot
+
+`tenio-spring-boot-starter` starts TenIO with the Spring application context. Its composed annotations let Spring discover TenIO handlers and inject services into their constructors.
+
+| TenIO Spring Boot Starter | TenIO Core dependency | Spring Boot verified | JDK verified |
+| ------------------------- | --------------------- | -------------------- | ------------ |
+| `1.2.0`          | `1.2.0`      | `4.2.0`              | `21`         |
+
+[Integration manual](integrations/spring-boot/README.md) · [Example 15 · Spring Boot leaderboard](https://github.com/congcoi123/tenio-examples/blob/master/docs/example15.md)
+
+### Micronaut
+
+`tenio-micronaut` starts TenIO with the Micronaut application context and registers Micronaut-managed handlers.
+
+| TenIO Micronaut Adapter | TenIO Core dependency | Micronaut verified | JDK verified |
+| ----------------------- | --------------------- | ------------------ | ------------ |
+| `1.2.0`        | `1.2.0`      | `4.9.4`            | `21`         |
+
+[Integration manual](integrations/micronaut/README.md) · [Example 16 · Micronaut greeting](https://github.com/congcoi123/tenio-examples/blob/master/docs/example16.md)
+
+### Quarkus
+
+`tenio-quarkus` starts TenIO in a Quarkus JVM application and registers handlers created by CDI.
+
+| TenIO Quarkus Adapter | TenIO Core dependency | Quarkus verified    | JDK verified |
+| --------------------- | --------------------- | ------------------- | ------------ |
+| `1.2.0`      | `1.2.0`      | `3.33.5` (JVM mode) | `21`         |
+
+[Integration manual](integrations/quarkus/README.md) · [Example 17 · Quarkus greeting](https://github.com/congcoi123/tenio-examples/blob/master/docs/example17.md)
+
+### Vert.x
+
+`tenio-vertx` runs TenIO as a verticle and starts and stops it on Vert.x worker threads.
+
+| TenIO Vert.x Adapter | TenIO Core dependency | Vert.x verified | JDK verified |
+| -------------------- | --------------------- | --------------- | ------------ |
+| `1.2.0`     | `1.2.0`      | `5.0.12`        | `21`         |
+
+[Integration manual](integrations/vertx/README.md) · [Example 18 · Vert.x greeting](https://github.com/congcoi123/tenio-examples/blob/master/docs/example18.md)
 
 ## Guides and examples
 
@@ -599,12 +677,13 @@ Please check out the [changelog](./CHANGELOG.md) for more details.
 Please check out the [checklist](./CHECKLIST.md) and [contributing guideline](./CONTRIBUTING.md) for more details.
 
 ## Installation
-Maven Central
+Maven dependency
+
 ```xml
 <dependency>
     <groupId>io.github.congcoi123</groupId>
     <artifactId>tenio-core</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
 </dependency>
 ```
 GitHub

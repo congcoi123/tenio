@@ -66,76 +66,89 @@ import java.util.Set;
  */
 public final class Bootstrapper extends SystemLogger {
 
-  private final Injector injector;
-  private BootstrapHandler bootstrapHandler;
-  /** Immutable selection installed before any application constructor runs. */
-  private ProfileSelection profileSelection;
+    private final Injector injector;
+    private BootstrapHandler bootstrapHandler;
+    /**
+     * Immutable selection installed before any application constructor runs.
+     */
+    private ProfileSelection profileSelection;
 
-  /** Creates a bootstrapper with its own injector and startup profile selection. */
-  public Bootstrapper() {
-    injector = new Injector();
-    profileSelection = new ProfileSelection(Set.of());
-  }
-
-  /**
-   * Start the bootstrapping.
-   *
-   * @param entryClass a {@link Class} in the root package
-   * @param packages the scanning {@link String} package names
-   * @throws Exception when any exceptions occurred
-   */
-  public void run(Class<?> entryClass, String... packages) throws Exception {
-    profileSelection = new ProfileSelection(Set.of());
-    injector.setProfiles(profileSelection.activeProfiles());
-    runSelected(entryClass, packages);
-  }
-
-  private void runSelected(Class<?> entryClass, String... packages) throws Exception {
-    bootstrapHandler = null;
-    boolean hasExtApplicationAnnotation = entryClass.isAnnotationPresent(Bootstrap.class) && profileSelection.matches(entryClass);
-
-    if (hasExtApplicationAnnotation) {
-      start(entryClass, packages);
-      bootstrapHandler = injector.getBean(BootstrapHandler.class);
-      bootstrapHandler.createReversedClassesMap(injector.getClassesMap());
-      bootstrapHandler.setActiveProfiles(profileSelection.activeProfiles());
-      bootstrapHandler.setClassBeansMap(injector.getClassBeansMap());
-      bootstrapHandler.setServletMap(injector.getServletBeansMap());
-      bootstrapHandler.setScheduledJobs(injector.getScheduledJobs());
-      bootstrapHandler.setSystemCommandManager(injector.getSystemCommandManager());
-      bootstrapHandler.setClientCommandManager(injector.getClientCommandManager());
-    } else {
-      // An excluded entry point must not expose beans left by an earlier bootstrap generation.
-      injector.scanPackages(null);
+    /**
+     * Creates a bootstrapper with its own injector and startup profile selection.
+     */
+    public Bootstrapper() {
+        this(new Injector());
     }
-  }
 
-  /**
-   * Starts discovery with the XML-derived selection, independently of injection qualifiers.
-   *
-   * @param entryClass application entry point
-   * @param names active startup profile names
-   * @param packages extra packages to scan
-   * @throws Exception when discovery, construction or injection fails
-   */
-  public void runWithProfiles(Class<?> entryClass, java.util.Set<String> names, String... packages) throws Exception {
-    profileSelection = new ProfileSelection(names);
-    injector.setProfiles(profileSelection.activeProfiles());
-    runSelected(entryClass, packages);
-  }
-
-  private void start(Class<?> entryClass, String... packages) throws Exception {
-    synchronized (Bootstrapper.class) {
-      injector.scanPackages(entryClass, packages);
+    /**
+     * Creates a bootstrapper using a host-provided injector.
+     *
+     * @param injector component discovery and construction strategy
+     */
+    public Bootstrapper(Injector injector) {
+        this.injector = injector;
+        profileSelection = new ProfileSelection(Set.of());
     }
-  }
 
-  /**
-   * Retrieves an instance of bootstrap handler.
-   *
-   * @return a {@link BootstrapHandler} instance
-   */
-  public BootstrapHandler getBootstrapHandler() {
-    return bootstrapHandler;
-  }
+    /**
+     * Start the bootstrapping.
+     *
+     * @param entryClass a {@link Class} in the root package
+     * @param packages   the scanning {@link String} package names
+     * @throws Exception when any exceptions occurred
+     */
+    public void run(Class<?> entryClass, String... packages) throws Exception {
+        profileSelection = new ProfileSelection(Set.of());
+        injector.setProfiles(profileSelection.activeProfiles());
+        runSelected(entryClass, packages);
+    }
+
+    private void runSelected(Class<?> entryClass, String... packages) throws Exception {
+        bootstrapHandler = null;
+        boolean hasExtApplicationAnnotation = entryClass.isAnnotationPresent(Bootstrap.class) && profileSelection.matches(entryClass);
+
+        if (hasExtApplicationAnnotation) {
+            start(entryClass, packages);
+            bootstrapHandler = injector.getBean(BootstrapHandler.class);
+            bootstrapHandler.createReversedClassesMap(injector.getClassesMap());
+            bootstrapHandler.setActiveProfiles(profileSelection.activeProfiles());
+            bootstrapHandler.setClassBeansMap(injector.getClassBeansMap());
+            bootstrapHandler.setServletMap(injector.getServletBeansMap());
+            bootstrapHandler.setScheduledJobs(injector.getScheduledJobs());
+            bootstrapHandler.setSystemCommandManager(injector.getSystemCommandManager());
+            bootstrapHandler.setClientCommandManager(injector.getClientCommandManager());
+        } else {
+            // An excluded entry point must not expose beans left by an earlier bootstrap generation.
+            injector.scanPackages(null);
+        }
+    }
+
+    /**
+     * Starts discovery with the XML-derived selection, independently of injection qualifiers.
+     *
+     * @param entryClass application entry point
+     * @param names      active startup profile names
+     * @param packages   extra packages to scan
+     * @throws Exception when discovery, construction or injection fails
+     */
+    public void runWithProfiles(Class<?> entryClass, java.util.Set<String> names, String... packages) throws Exception {
+        profileSelection = new ProfileSelection(names);
+        injector.setProfiles(profileSelection.activeProfiles());
+        runSelected(entryClass, packages);
+    }
+
+    private void start(Class<?> entryClass, String... packages) throws Exception {
+        synchronized (Bootstrapper.class) {
+            injector.scanPackages(entryClass, packages);
+        }
+    }
+
+    /**
+     * Retrieves an instance of bootstrap handler.
+     *
+     * @return a {@link BootstrapHandler} instance
+     */
+    public BootstrapHandler getBootstrapHandler() {
+        return bootstrapHandler;
+    }
 }
