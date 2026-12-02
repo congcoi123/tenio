@@ -5,16 +5,16 @@ import com.tenio.common.data.DataCollection;
 import com.tenio.common.data.msgpack.element.MsgPackMap;
 import com.tenio.common.data.zero.ZeroMap;
 import com.tenio.core.bootstrap.annotation.Autowired;
-import com.tenio.core.bootstrap.annotation.EventHandler;
+import @TENIO_ANNOTATION_PACKAGE@.EventHandler;
 import com.tenio.core.entity.define.result.ConnectionEstablishedResult;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.network.entity.session.Session;
-
+@HOST_IMPORT@
 /**
  * Creates one demo identity per local connection and initializes its workspace.
  */
-@EventHandler
+@HOST_ANNOTATION@@EventHandler
 public final class ConnectionHandler extends AbstractHandler
         implements EventConnectionEstablishedResult<DataCollection> {
     @Autowired

@@ -1,9 +1,8 @@
 # Commands and events in @TITLE@
 
-The bootstrap class, policy, event handler, command handler and board service share the
-`@PACKAGE@.server` package. Core discovers them at startup. The XML sets the active profile to
-`default`. These annotations have unrestricted profiles, so they participate regardless of that
-name. Add a profile restriction only when the feature should be conditional.
+The launcher, policy, event handler, command handler and board service share the
+`@PACKAGE@.server` package. This project uses **@SERVER_RUNTIME@**. @SERVER_OWNERSHIP@
+The XML sets the active profile to `default`. The starter annotations have unrestricted TenIO profiles. Add a profile restriction only when the feature should be conditional.
 
 | Purpose | Server setup | Client setup |
 | --- | --- | --- |
@@ -18,7 +17,7 @@ gameplay or workspace commands. Keep connection and lifecycle callbacks in event
 Core command mode does not fall back to `EventReceivedMessageFromPlayer` for invalid commands.
 
 When adding a command, define a unique short opcode in `Protocol`, extend the policy allowlist,
-declare the handler, and document the payload and response for both formats. Validate the actor,
+declare and register the handler following the selected server mode, and document the payload and response for both formats. Validate the actor,
 target, permissions and legal state on the server before committing. The starter uses the default
 INLINE mode for a short synchronized mutation. Consider SESSION for ordered connection-specific
 work and ROOM for shared mutations once the application has Core room membership. Avoid blocking
