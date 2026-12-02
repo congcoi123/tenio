@@ -125,3 +125,6 @@ Desktop.ini
 
 # Recycle Bin used on file shares
 $RECYCLE.BIN/
+
+# Example 15 H2 database
+/data/

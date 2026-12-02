@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Server>
+    <Properties>
+        <Property name="profile">example18</Property>
+        <Property name="server-name">TenIO Vert.x Demo</Property>
+        <Property name="server-id">tenio-example-18</Property>
+        <Property name="server-address">127.0.0.1</Property>
+        <Property name="version-code">1</Property>
+        <Property name="version-name">1.0</Property>
+    </Properties>
+    <Network>
+        <Sockets>
+            <Port name="tcp" type="tcp">8035</Port>
+        </Sockets>
+        <Properties>
+            <Property name="socket-acceptor-buffer-size">1024</Property>
+            <Property name="socket-reader-buffer-size">1024</Property>
+            <Property name="socket-writer-buffer-size">1024</Property>
+            <Property name="websocket-using-ssl">false</Property>
+            <Property name="websocket-sender-buffer-size">1024</Property>
+            <Property name="websocket-receiver-buffer-size">1024</Property>
+            <Property name="allow-change-session">false</Property>
+            <Property name="packet-compression-threshold-bytes">0</Property>
+            <Property name="max-connections-per-ip">10</Property>
+        </Properties>
+    </Network>
+    <Configuration>
+        <Workers>
+            <Worker name="processor">1</Worker>
+            <Worker name="socket-reader">1</Worker>
+            <Worker name="socket-writer">1</Worker>
+            <Worker name="websocket-producer">0</Worker>
+            <Worker name="websocket-consumer">0</Worker>
+        </Workers>
+        <Properties>
+            <Property name="max-number-players">100</Property>
+            <Property name="max-number-rooms">10</Property>
+            <Property name="max-player-idle-time">120</Property>
+            <Property name="max-session-request-queue-size">100</Property>
+            <Property name="max-session-response-queue-size">100</Property>
+            <Property name="slow-consuming-warning-session-request-threshold">0</Property>
+            <Property name="slow-consuming-warning-session-response-threshold">0</Property>
+            <Property name="keep-player-on-disconnection">false</Property>
+        </Properties>
+    </Configuration>
+</Server>
