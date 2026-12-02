@@ -6,6 +6,20 @@ A static project generator for TenIO and LibGDX on desktop and web. Choose Appli
 
 The three templates share a small authoritative server. Grid Studio paints and erases tiles, Checkpoint Relay accepts only the next checkpoint, and Connection Lab toggles signals. The generated Java code uses Checkstyle, explicit imports, and the TenIO Draw Maven layout. `shared` holds the protocol, `server` runs TenIO Core, and `client-core` holds the shared LibGDX app. `client-desktop` and `client-web` provide platform launchers and transport adapters. The browser client compiles with TeaVM and uses native WebSocket and MessagePack. Desktop clients use the official Java SDK with Zero.
 
+## Choose the server mode
+
+Select a server mode before downloading. The ZIP includes the matching Maven dependency, startup code, and run instructions. All modes use TenIO Core 1.2.0 and Java 21.
+
+| Mode | Server dependency | Startup and component registration |
+| --- | --- | --- |
+| Standalone TenIO (default) | `tenio-core` | `@Bootstrap` and TenIO component scanning |
+| Spring Boot 4.2.0 | `tenio-spring-boot-starter` | Spring Boot lifecycle and TenIO's Spring annotation wrappers |
+| Micronaut 4.9.4 | `tenio-micronaut` | Micronaut context and singleton beans |
+| Quarkus 3.33.5 | `tenio-quarkus` | Quarkus JVM application and a CDI component list |
+| Vert.x 5.0.12 | `tenio-vertx` | TenIO verticle with explicitly supplied components |
+
+You can use any mode with any of the three recipes. The desktop and web clients use the same protocol and transport settings across modes.
+
 ## Showcases
 
 - [Game Box Online](https://game-box-online.com)
@@ -35,6 +49,6 @@ Open the generated project's root `BUILD-WITH-AI.md`, `AGENTS.md`, and `SKILL.md
 
 ## Maintain the templates
 
-Edit `templates/project/`, then run `python scripts/build-manifest.py` before committing. Skill sources shipped with the site are under `templates/guides/`. The generated manifest is committed so GitHub Pages can publish the site without a build step.
+Edit shared templates in `templates/project/` and server mode overrides in `templates/runtimes/` and `templates/runtimes.json`, then run `python scripts/build-manifest.py` before committing. Skill sources shipped with the site are under `templates/guides/`. The generated manifest is committed so GitHub Pages can publish the site without a build step.
 
 The vendored MessagePack library is `@msgpack/msgpack` 3.1.2. Its license is included with the generated browser client.

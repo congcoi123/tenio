@@ -2,14 +2,14 @@ package @PACKAGE@.server;
 
 import @PACKAGE@.shared.Protocol;
 import com.tenio.common.data.DataCollection;
-import com.tenio.core.bootstrap.annotation.Component;
+import @TENIO_ANNOTATION_PACKAGE@.Component;
 import com.tenio.core.entity.Player;
 import com.tenio.core.handler.AbstractHandler;
-
+@HOST_IMPORT@
 /**
  * Owns the shared workspace and emits snapshots in the recipient's wire format.
  */
-@Component
+@HOST_ANNOTATION@@Component
 public final class BoardService extends AbstractHandler {
 
     private static final String FORMAT_PROPERTY = "workbench.messagePack";

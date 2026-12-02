@@ -4,13 +4,13 @@ import @PACKAGE@.shared.Protocol;
 import com.tenio.common.data.DataCollection;
 import com.tenio.common.data.msgpack.element.MsgPackMap;
 import com.tenio.common.data.zero.ZeroMap;
-import com.tenio.core.bootstrap.annotation.Component;
+import @TENIO_ANNOTATION_PACKAGE@.Component;
 import com.tenio.core.command.client.ClientCommandPolicy;
-
+@HOST_IMPORT@
 /**
  * Routes the update command from either supported container.
  */
-@Component
+@HOST_ANNOTATION@@Component
 public final class CommandPolicy implements ClientCommandPolicy {
 
     @Override
