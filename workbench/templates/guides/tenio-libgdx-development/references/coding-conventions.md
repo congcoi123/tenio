@@ -78,7 +78,7 @@ Add the plugin under `build/plugins`, not only `pluginManagement`, so checks act
 </plugin>
 ```
 
-For independent POMs without a shared root, resolve the config from that project's own base directory. For standalone child builds in a multi-module project, verify that `checkstyle.config.location` resolves correctly; accept an explicit property override rather than copying divergent rules into each module. Preserve existing Gradle/Maven style enforcement when it already meets the requirement. Use a Gradle Checkstyle task instead of introducing Maven into an existing Gradle project.
+For independent POMs without a shared root, resolve the config from that project's own base directory. For multi-module projects with a shared Checkstyle file, run Maven from the root directory. Use `-pl` to select a module and `-am` to include its dependencies. Preserve existing Gradle/Maven style enforcement when it already meets the requirement. Use a Gradle Checkstyle task instead of introducing Maven into an existing Gradle project.
 
 Run `mvn validate` and appropriate compilation/tests. Do not suppress entire checks or relax rules merely to get a green build. Use a narrowly documented suppression only for generated/vendor code or a justified compatibility requirement. Add formatter/EditorConfig configuration only when it agrees with Checkstyle; do not add competing formatters or auto-reformat unrelated files.
 

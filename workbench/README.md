@@ -8,7 +8,7 @@ The three templates share a small authoritative server. Grid Studio paints and e
 
 ## Choose the server mode
 
-Select a server mode before downloading. The ZIP includes the matching Maven dependency, startup code, and run instructions. All modes use TenIO Core 1.2.0 and Java 21.
+Select a server mode before downloading. The ZIP includes the matching Maven dependency, startup code, and run instructions. All modes use TenIO Core 1.2.1 and Java 21.
 
 | Mode | Server dependency | Startup and component registration |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Select a server mode before downloading. The ZIP includes the matching Maven dep
 | Quarkus 3.33.5 | `tenio-quarkus` | Quarkus JVM application and a CDI component list |
 | Vert.x 5.0.12 | `tenio-vertx` | TenIO verticle with explicitly supplied components |
 
-You can use any mode with any of the three recipes. The desktop and web clients use the same protocol and transport settings across modes.
+You can use any mode with any of the three recipes. The Spring Boot starter checks for Core registration annotations on application classes without a matching Spring bean at startup. The generated Spring Boot project uses the Spring wrappers. The desktop and web clients use the same protocol and transport settings across modes.
 
 ## Showcases
 
