@@ -586,7 +586,7 @@ Example 7 includes a JDK WebSocket test client for login, fragmented movement, p
 
 ## Java Client SDK
 
-Use the official [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) to connect Java applications to TenIO servers. SDK **1.0.0** supports Java **7+**, manually registered event listeners, TCP/TLS, WebSocket, UDP and Zero/MessagePack payloads. It integrates with console applications, Swing, LibGDX and other Java frameworks. Server-side Core **1.2.0** still requires Java **21+**.
+Use the official [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) to connect Java applications to TenIO servers. SDK **1.0.0** supports Java **7+**, manually registered event listeners, TCP/TLS, WebSocket, UDP and Zero/MessagePack payloads. It integrates with console applications, Swing, LibGDX and other Java frameworks. Server-side Core **1.2.1** still requires Java **21+**.
 
 Add the SDK dependency to your **client application's** `pom.xml`:
 
@@ -608,11 +608,11 @@ Run TenIO inside the application framework you already use. The adapters connect
 
 ### Spring Boot
 
-`tenio-spring-boot-starter` starts TenIO with the Spring application context. Its composed annotations let Spring discover TenIO handlers and inject services into their constructors.
+`tenio-spring-boot-starter` starts TenIO with the Spring application context. Its composed annotations let Spring discover TenIO handlers and inject services into their constructors. Import the class-level wrappers from `com.tenio.spring.boot.annotation`. Startup validation reports directly annotated Core components that lack a Spring bean.
 
 | TenIO Spring Boot Starter | TenIO Core dependency | Spring Boot verified | JDK verified |
 | ------------------------- | --------------------- | -------------------- | ------------ |
-| `1.2.0`          | `1.2.0`      | `4.2.0`              | `21`         |
+| `1.2.1`          | `1.2.1`      | `4.2.0`              | `21`         |
 
 [Integration manual](integrations/spring-boot/README.md) · [Example 15 · Spring Boot leaderboard](https://github.com/congcoi123/tenio-examples/blob/master/docs/example15.md)
 
@@ -622,7 +622,7 @@ Run TenIO inside the application framework you already use. The adapters connect
 
 | TenIO Micronaut Adapter | TenIO Core dependency | Micronaut verified | JDK verified |
 | ----------------------- | --------------------- | ------------------ | ------------ |
-| `1.2.0`        | `1.2.0`      | `4.9.4`            | `21`         |
+| `1.2.1`        | `1.2.1`      | `4.9.4`            | `21`         |
 
 [Integration manual](integrations/micronaut/README.md) · [Example 16 · Micronaut greeting](https://github.com/congcoi123/tenio-examples/blob/master/docs/example16.md)
 
@@ -632,7 +632,7 @@ Run TenIO inside the application framework you already use. The adapters connect
 
 | TenIO Quarkus Adapter | TenIO Core dependency | Quarkus verified    | JDK verified |
 | --------------------- | --------------------- | ------------------- | ------------ |
-| `1.2.0`      | `1.2.0`      | `3.33.5` (JVM mode) | `21`         |
+| `1.2.1`      | `1.2.1`      | `3.33.5` (JVM mode) | `21`         |
 
 [Integration manual](integrations/quarkus/README.md) · [Example 17 · Quarkus greeting](https://github.com/congcoi123/tenio-examples/blob/master/docs/example17.md)
 
@@ -642,7 +642,7 @@ Run TenIO inside the application framework you already use. The adapters connect
 
 | TenIO Vert.x Adapter | TenIO Core dependency | Vert.x verified | JDK verified |
 | -------------------- | --------------------- | --------------- | ------------ |
-| `1.2.0`     | `1.2.0`      | `5.0.12`        | `21`         |
+| `1.2.1`     | `1.2.1`      | `5.0.12`        | `21`         |
 
 [Integration manual](integrations/vertx/README.md) · [Example 18 · Vert.x greeting](https://github.com/congcoi123/tenio-examples/blob/master/docs/example18.md)
 
@@ -683,7 +683,7 @@ Maven dependency
 <dependency>
     <groupId>io.github.congcoi123</groupId>
     <artifactId>tenio-core</artifactId>
-    <version>1.2.0</version>
+    <version>1.2.1</version>
 </dependency>
 ```
 GitHub

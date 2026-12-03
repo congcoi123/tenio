@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.congcoi123</groupId>
     <artifactId>tenio-vertx</artifactId>
-    <version>1.2.0</version>
+    <version>1.2.1</version>
     <name>TenIO Vert.x Integration</name>
     <description>Embeds TenIO as a Vert.x deployment with startup and shutdown on worker threads.</description>
     <url>https://github.com/congcoi123/tenio-core/tree/master/integrations/vertx</url>

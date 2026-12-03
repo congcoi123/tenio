@@ -29,7 +29,7 @@ package com.tenio.core.configuration.constant;
  */
 public final class Trademark {
 
-  private static final String VERSION = "1.2.0";
+  private static final String VERSION = "1.2.1";
 
   /**
    * The trademark content.

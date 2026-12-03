@@ -32,6 +32,10 @@ import com.tenio.core.bootstrap.injector.Injector;
 import com.tenio.core.configuration.constant.CoreConstant;
 import com.tenio.core.server.Server;
 import org.springframework.aop.support.AopUtils;
+import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
+import org.springframework.boot.autoconfigure.AutoConfigurationPackages;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
@@ -45,6 +49,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Starts TenIO after application beans are ready and stops it when the context closes.
@@ -69,6 +74,7 @@ final class TenioLifecycle implements SmartLifecycle {
         }
         try {
             var beans = applicationBeans();
+            validateApplicationBeans(beans.keySet());
             var types = frameworkTypes();
             types.addAll(beans.keySet());
             var bootstrap = new Bootstrapper(new Injector(types, beans, new SpringComponentAnnotations()));
@@ -97,6 +103,46 @@ final class TenioLifecycle implements SmartLifecycle {
             }
         }
         return beans;
+    }
+
+    private void validateApplicationBeans(Set<Class<?>> beanTypes) {
+        var packages = new HashSet<String>();
+        if (AutoConfigurationPackages.has(context.getBeanFactory())) {
+            packages.addAll(AutoConfigurationPackages.get(context.getBeanFactory()));
+        }
+        packages.addAll(Binder.get(context.getEnvironment())
+                .bind("tenio.validation-packages", Bindable.listOf(String.class)).orElse(List.of()));
+        packages.removeIf(String::isBlank);
+        var beanClassNames = new HashSet<String>();
+        for (var beanType : beanTypes) {
+            beanClassNames.add(beanType.getName());
+        }
+
+        var scanner = new ClassPathScanningCandidateComponentProvider(false, context.getEnvironment());
+        scanner.setResourceLoader(context);
+        for (var annotation : ComponentAnnotations.TYPES) {
+            scanner.addIncludeFilter((reader, factory) -> reader.getAnnotationMetadata().hasAnnotation(
+                    annotation.getName()));
+        }
+        var missing = new TreeSet<String>();
+        for (var basePackage : packages) {
+            for (var candidate : scanner.findCandidateComponents(basePackage)) {
+                if (candidate instanceof AnnotatedBeanDefinition definition
+                        && !beanClassNames.contains(definition.getBeanClassName())) {
+                    for (var annotation : ComponentAnnotations.TYPES) {
+                        if (definition.getMetadata().hasAnnotation(annotation.getName())) {
+                            missing.add(definition.getBeanClassName() + " uses " + annotation.getName()
+                                    + ". Use com.tenio.spring.boot.annotation." + annotation.getSimpleName()
+                                    + " or register the class as a Spring bean.");
+                        }
+                    }
+                }
+            }
+        }
+        if (!missing.isEmpty()) {
+            throw new IllegalStateException("TenIO components are missing Spring bean registration:\n"
+                    + String.join("\n", missing));
+        }
     }
 
     private Set<Class<?>> frameworkTypes() throws ClassNotFoundException {
