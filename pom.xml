@@ -5,7 +5,7 @@
 
     <groupId>io.github.congcoi123</groupId>
     <artifactId>tenio-examples</artifactId>
-    <version>1.2.0</version>
+    <version>1.2.1</version>
 
     <name>${project.groupId}:${project.artifactId}</name>
     <description>
@@ -38,12 +38,10 @@
         <jdk.release>21</jdk.release>
         <jdk.vendor>oracle</jdk.vendor>
 
-        <io.github.congcoi123.tenio.core.version>1.2.0</io.github.congcoi123.tenio.core.version>
+        <io.github.congcoi123.tenio.core.version>1.2.1</io.github.congcoi123.tenio.core.version>
         <io.github.congcoi123.tenio.engine.version>1.0.0</io.github.congcoi123.tenio.engine.version>
         <org.apache.commons.version>3.20.0</org.apache.commons.version>
 
-        <spring-boot.version>4.2.0</spring-boot.version>
-        <micronaut.version>4.9.4</micronaut.version>
 
         <maven.compiler.plugin.version>3.15.0</maven.compiler.plugin.version>
         <maven.assembly.plugin.version>3.7.1</maven.assembly.plugin.version>
@@ -51,63 +49,11 @@
         <maven.compiler.source>21</maven.compiler.source>
     </properties>
 
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-dependencies</artifactId>
-                <version>${spring-boot.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
-
     <dependencies>
-        <dependency>
-            <groupId>io.github.congcoi123</groupId>
-            <artifactId>tenio-vertx</artifactId>
-            <version>${io.github.congcoi123.tenio.core.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.github.congcoi123</groupId>
-            <artifactId>tenio-micronaut</artifactId>
-            <version>${io.github.congcoi123.tenio.core.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.github.congcoi123</groupId>
-            <artifactId>tenio-spring-boot-starter</artifactId>
-            <version>${io.github.congcoi123.tenio.core.version}</version>
-        </dependency>
         <dependency>
             <groupId>io.github.congcoi123</groupId>
             <artifactId>tenio-client</artifactId>
             <version>1.0.0</version>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-logging</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-logging</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
-            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>io.github.congcoi123</groupId>
@@ -145,13 +91,6 @@
                 <configuration>
                     <source>${maven.compiler.source}</source>
                     <target>${maven.compiler.target}</target>
-                    <annotationProcessorPaths>
-                        <path>
-                            <groupId>io.micronaut</groupId>
-                            <artifactId>micronaut-inject-java</artifactId>
-                            <version>${micronaut.version}</version>
-                        </path>
-                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
             <plugin>
@@ -176,23 +115,6 @@
                             <descriptorRefs>
                                 <descriptorRef>jar-with-dependencies</descriptorRef>
                             </descriptorRefs>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>${spring-boot.version}</version>
-                <executions>
-                    <execution>
-                        <id>package-example15</id>
-                        <goals>
-                            <goal>repackage</goal>
-                        </goals>
-                        <configuration>
-                            <classifier>example15</classifier>
-                            <mainClass>com.tenio.examples.example15.LeaderboardApplication</mainClass>
                         </configuration>
                     </execution>
                 </executions>

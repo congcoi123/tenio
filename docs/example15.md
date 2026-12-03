@@ -4,14 +4,16 @@ One Java 21 application serves a Spring MVC API on port 8080 and TenIO TCP on po
 
 ## Build and run
 
-Use Java 21. When building TenIO from source, follow the [local installation steps](../README.md#build-and-run). From the TenIO Examples repository root, build the examples. Stop any other examples using port 8032 first.
+Use Java 21. When building TenIO from source, follow the [local installation steps](../README.md#framework-integration-examples). Build from [`integrations/example15`](../integrations/example15). Stop any other examples using port 8032 first.
 
 ```sh
 mvn clean package
-java -jar target/tenio-examples-1.2.0-example15.jar
+java -jar target/tenio-example15-1.2.1.jar
 ```
 
-In IntelliJ, reload the root Maven project and run `com.tenio.examples.example15.LeaderboardApplication` with Java 21. Use the repository root as the working directory so the application finds `configuration.example15.xml`.
+In IntelliJ, import `integrations/example15/pom.xml` and create an **Application** run configuration for `com.tenio.examples.example15.LeaderboardApplication` with JDK 21. In **Run → Edit Configurations**, set **Working directory** to the absolute path of `tenio-examples/integrations/example15`. Leave **Program arguments** empty to use the shipped defaults.
+
+The `tenio.config=configuration.example15.xml` setting in `src/main/resources/example15.properties` resolves relative to the Java process's working directory. To launch from the repository root, set **Program arguments** to `--tenio.config=integrations/example15/configuration.example15.xml`.
 
 ## Try both interfaces
 
@@ -21,7 +23,7 @@ In IntelliJ, reload the root Maven project and run `com.tenio.examples.example15
 | `GET /api/scores/{id}` | Reads an entry by ID or returns HTTP 404 |
 | `GET /api/leaderboard` | Returns up to 10 scores, highest first, with ties ordered by entry ID |
 
-Submit one score over HTTP and one over TenIO in a second terminal opened in the repository root. The Maven command runs the included SDK client, which logs in, sends command 1, prints the saved ID, and disconnects.
+Submit one score over HTTP and one over TenIO in a second terminal opened in the example directory. The Maven command runs the included SDK client, which logs in, sends command 1, prints the saved ID, and disconnects.
 
 ```sh
 curl -i -H 'Content-Type: application/json' --data '{"playerName":"Alice","points":25}' http://127.0.0.1:8080/api/scores
@@ -33,7 +35,7 @@ Use the printed SDK ID in `GET /api/scores/{id}` to read that exact entry over H
 
 ## How TenIO accesses data
 
-The handlers import `@EventHandler`, `@ClientCommand` and `@Component` from `com.tenio.spring.boot.annotation`. Each annotation registers the class with both Spring and TenIO.
+The handlers import `@EventHandler`, `@ClientCommand` and `@Component` from `com.tenio.spring.boot.annotation`. Each annotation registers the class with both Spring and TenIO. The starter reports a startup error if a class uses a Core registration annotation and has no Spring bean.
 
 Spring creates the TenIO handlers and injects `ScoreService` through the command constructor. The same service is injected into the HTTP controller. Spring owns the repository, connection pool and transaction boundaries. The command replies with the generated ID after the service returns and the transaction commits.
 
