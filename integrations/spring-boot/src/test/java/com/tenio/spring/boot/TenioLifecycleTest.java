@@ -31,11 +31,13 @@ import com.tenio.core.command.system.SystemCommandManager;
 import com.tenio.core.entity.Player;
 import com.tenio.core.entity.implement.DefaultPlayer;
 import com.tenio.core.handler.event.EventServerInitialization;
-import com.tenio.core.handler.event.EventServerTeardown;
 import com.tenio.core.server.ServerImpl;
 import com.tenio.spring.boot.annotation.ClientCommand;
 import com.tenio.spring.boot.annotation.EventHandler;
 import com.tenio.spring.boot.annotation.SystemCommand;
+import com.tenio.spring.fixture.RegistrationFixtures.ApplicationPackage;
+import com.tenio.spring.fixture.RegistrationFixtures.CoreCommand;
+import com.tenio.spring.fixture.RegistrationFixtures.CoreObserver;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -96,7 +98,41 @@ class TenioLifecycleTest {
     }
 
     @Test
-    void dispatchesEventsToSpringSingletonAndStopsOnClose(@TempDir Path directory) throws Exception {
+    void rejectsUnmanagedDirectCoreAnnotationsBeforeStartup() {
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.getEnvironment().setActiveProfiles("unmanaged-command");
+            context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test",
+                    Map.of("tenio.enabled", "true")));
+            registerApplication(context, new ArrayList<>());
+            context.register(ApplicationPackage.class);
+
+            var failure = assertThrows(ApplicationContextException.class, context::refresh);
+            var message = failure.getMostSpecificCause().getMessage();
+            assertTrue(message.contains(CoreObserver.class.getName() + " uses "
+                    + "com.tenio.core.bootstrap.annotation.EventHandler"), message);
+            assertTrue(message.contains("Use com.tenio.spring.boot.annotation.EventHandler"), message);
+            assertTrue(message.contains(CoreCommand.class.getName() + " uses "
+                    + "com.tenio.core.bootstrap.annotation.ClientCommand"), message);
+            assertTrue(message.contains("Use com.tenio.spring.boot.annotation.ClientCommand"), message);
+        }
+    }
+
+    @Test
+    void validatesAdditionalPackagesAndRespectsSpringProfiles() {
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test", Map.of(
+                    "tenio.enabled", "true", "tenio.validation-packages", CoreObserver.class.getPackageName())));
+            registerApplication(context, new ArrayList<>());
+
+            var failure = assertThrows(ApplicationContextException.class, context::refresh);
+            var message = failure.getMostSpecificCause().getMessage();
+            assertTrue(message.contains(CoreObserver.class.getName()), message);
+            assertFalse(message.contains(CoreCommand.class.getName()), message);
+        }
+    }
+
+    @Test
+    void dispatchesEventsToComposedAndExplicitSpringBeans(@TempDir Path directory) throws Exception {
         int port;
         try (var socket = new ServerSocket(0)) {
             port = socket.getLocalPort();
@@ -111,6 +147,8 @@ class TenioLifecycleTest {
             context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test",
                     Map.of("tenio.enabled", "true", "tenio.config", xml.toString())));
             registerApplication(context, events);
+            context.register(ApplicationPackage.class);
+            context.registerBean(CoreObserver.class, () -> new CoreObserver(events));
             context.refresh();
             assertTrue(context.getBean(TenioLifecycle.class).isRunning());
             assertEquals(List.of("started"), events);
@@ -141,7 +179,8 @@ class TenioLifecycleTest {
     }
 
     @EventHandler(profile = "default")
-    public static final class Observer implements EventServerInitialization, EventServerTeardown {
+    public static final class Observer implements EventServerInitialization {
+
         private final Events events;
 
         Observer(Events events) {
@@ -151,11 +190,6 @@ class TenioLifecycleTest {
         @Override
         public void onServerInitialization(String serverName) {
             events.values.add("started");
-        }
-
-        @Override
-        public void onServerTeardown(String serverName) {
-            events.values.add("stopped");
         }
     }
 

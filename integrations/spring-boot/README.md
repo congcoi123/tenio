@@ -17,7 +17,7 @@ Add the starter to the application's `pom.xml`.
 <dependency>
     <groupId>io.github.congcoi123</groupId>
     <artifactId>tenio-spring-boot-starter</artifactId>
-    <version>1.2.0</version>
+    <version>1.2.1</version>
 </dependency>
 ```
 
@@ -129,6 +129,16 @@ Keep using the Core annotations for fields and methods. For example, put Core's 
 For existing code, a Spring singleton carrying a Core registration annotation works as well. Use concrete handlers, and put transactional or asynchronous Spring advice on their injected services. TenIO XML profiles control TenIO registration. Add Spring's `@Profile` when bean construction itself should depend on a Spring profile. See [TenIO profiles and host-managed beans](../../README.md#tenio-profiles-and-host-managed-beans).
 
 
+### Startup validation
+
+Before opening TenIO listeners, the starter looks for concrete classes in Spring Boot's auto-configuration packages that directly declare one of the Core annotations above. A class without a matching Spring bean fails startup. The message names the class, the Core annotation, and the Spring wrapper to import. A class explicitly registered as a Spring singleton, for example through a Spring `@Bean` method, can use the Core annotation.
+
+Validation uses the active Spring profiles. It runs before TenIO applies its XML profiles. If you scan application packages outside the defaults, add them to the validation scope:
+
+```properties
+tenio.validation-packages=com.example.game,com.example.matchmaking
+```
+
 ## Run the leaderboard example
 
 [Example 15](https://github.com/congcoi123/tenio-examples/blob/master/docs/example15.md) includes the XML configuration, an IntelliJ walkthrough, a Spring MVC API, a TenIO TCP client, and a shared transactional service backed by H2. Start `LeaderboardApplication`, run `ScoreClient` with arguments `Bob 42`, and open `http://127.0.0.1:8080/api/leaderboard` to read the score submitted over TCP.
@@ -140,5 +150,6 @@ For existing code, a Spring singleton carrying a Core registration annotation wo
 | Maven or IntelliJ cannot resolve the starter artifact | If you are building from source, install Core and the matching starter version, then reload Maven in IntelliJ. Check that IntelliJ and the terminal use the same local Maven repository. |
 | Spring starts, and the TenIO listener is missing | Check `tenio.enabled=true` and confirm the starter is on the application's runtime classpath. |
 | TenIO reports a missing configuration file | Check the run configuration's working directory and confirm the XML exists at the path in `tenio.config`. |
+| TenIO reports missing Spring bean registration | Use the Spring wrapper named in the error or register the class as a Spring singleton. |
 | TenIO starts but a handler is missing | Check Spring's component scan path, the wrapper import, and the active TenIO XML profile. For a client command, check its registration in `[CLIENT COMMANDS]` and its routing policy. |
 | A port is already in use | Check the exact listener in the startup log. Set Spring HTTP's port in Spring properties and TenIO's listener ports in the XML. |
