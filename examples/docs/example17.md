@@ -8,24 +8,26 @@ Use Java 21. If you are building TenIO from source, install Core and the Quarkus
 
 ```sh
 mvn -Dgpg.skip=true install
-mvn -f integrations/quarkus/pom.xml install
+mvn -f integrations/quarkus/pom.xml -Dgpg.skip=true install
 ```
 
-From the Examples repository root, package and run the JVM application.
+From [`integrations/example17`](../integrations/example17), package and run the JVM application.
 
 ```sh
-mvn -f integrations/example17/pom.xml clean package
-java -jar integrations/example17/target/quarkus-app/quarkus-run.jar
+mvn clean package
+java -jar target/quarkus-app/quarkus-run.jar
 ```
 
-Example 17 has its own Maven project for Quarkus build-time augmentation. Keep the Examples root as the server's working directory so it finds `configuration.example17.xml`. For IntelliJ, add `integrations/example17/pom.xml` as a Maven project and use the Maven `package` goal, then launch the packaged JAR from the repository root.
+In IntelliJ, import `integrations/example17/pom.xml` and run the Maven `package` goal. In **Run → Edit Configurations**, create a **JAR Application** configuration for `integrations/example17/target/quarkus-app/quarkus-run.jar`. Set **Working directory** to the absolute path of `tenio-examples/integrations/example17`.
+
+The `tenio.config=configuration.example17.xml` setting in `src/main/resources/application.properties` resolves relative to that working directory.
 
 ## Send a command
 
-From a second terminal at the repository root, run the dedicated Example 17 SDK client. It defaults to `tcp://127.0.0.1:8034`.
+From a second terminal at the example directory, run the dedicated Example 17 SDK client. It defaults to `tcp://127.0.0.1:8034`.
 
 ```sh
-mvn -f integrations/example17/pom.xml org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=com.tenio.examples.example17.GreetingClient" "-Dexec.args=Bob"
+mvn org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=com.tenio.examples.example17.GreetingClient" "-Dexec.args=Bob"
 ```
 
 In IntelliJ, run `com.tenio.examples.example17.GreetingClient` with the `tenio-example17` module classpath and program argument `Bob`. To connect to a different address, pass the TCP URL as the second argument.

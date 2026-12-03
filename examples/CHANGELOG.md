@@ -129,3 +129,7 @@
 - Demonstrated the starter's composed annotations and added IntelliJ and command-line run instructions.
 - Added Example 16 for a Micronaut-managed TenIO server, constructor-injected command and SDK client.
 - Added Example 17 for Quarkus CDI and Example 18 for the Vert.x event bus.
+
+## 1.2.1 2026-12-03 Patch release
+- Move the Spring Boot, Micronaut, Quarkus, and Vert.x examples into independent Maven projects under `integrations/`.
+- Use TenIO Core and integration artifacts at version 1.2.1.

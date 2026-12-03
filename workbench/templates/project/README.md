@@ -43,7 +43,7 @@ should show revision 0 on a new server. @ACTION@. Verify both clients update. Pr
 
 ### Run in IntelliJ IDEA
 
-Import the root `pom.xml` as a Maven project. Use the project root as the working directory for these run configurations.
+Import the root `pom.xml` as a Maven project. In **Run → Edit Configurations**, set **Working directory** to the absolute path of the generated project root. The default `config/server.xml` path resolves from this directory.
 
 | Run configuration | Main class | Use classpath of module |
 | --- | --- | --- |
@@ -56,9 +56,11 @@ Enable **Allow multiple instances** on the desktop configuration to test multipl
 per port. To build for the browser, run the Maven command above. `WebLauncher` is an entry point for compiled
 JavaScript and must run in the browser. After client code changes, run `mvn install` and rebuild the browser bundle.
 
-The Maven build uses TenIO Core 1.2.0, Java SDK 1.0.0 and LibGDX 1.14.2. If the TenIO artifacts cannot be resolved,
-check their publication status or install the matching release sources in your local Maven repository. The server
-integration projects live under `integrations/` in [TenIO Core](https://github.com/congcoi123/tenio-core). The
+The Maven build uses TenIO Core 1.2.1, Java SDK 1.0.0 and LibGDX 1.14.2. If the TenIO artifacts cannot be resolved,
+check their publication status. To build from source, install the matching release of
+[TenIO Core](https://github.com/congcoi123/tenio-core) first with `mvn -Dgpg.skip=true install`. If you selected
+an integration, run the same goal with `-f` pointing to its POM under Core's `integrations/` directory.
+Reload the generated Maven project in IntelliJ after the install. The
 [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) has its own `sdk/pom.xml`.
 
 ## Build further
